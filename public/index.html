@@ -12,32 +12,16 @@
 <style>
 :root{
   --navy-950:#080f2b; --navy-900:#0b1538; --navy-800:#10205a; --navy-700:#182a78;
-  --blue:#2f6bff; --blue-2:#4f8bff;
-  --bg:#edf1fb; --card:#ffffff; --ink:#14214b; --muted:#6b7794; --line:#e6ebf6;
-  --surface-soft:#f1f5ff; --donut-track:#eef2fb; --chart-grid:#e8edf8;
-  --chart-axis:#8a95b3; --chart-label:#43507a; --bar-avg:#cbd5ea;
-  --cmp-track:#e8edf8; --cmp-avg:#0b1538; --thead-bg:#0b1538;
-  --school-accent:#182a78; --rank-title:#1f4fd8;
-  --cheer-bg:linear-gradient(135deg,#eaf1ff,#f4ecff);
-  --hint-bg:#f0f4ff; --hint-ink:#6275a8;
+  --blue:#2f6bff; --blue-2:#4f8bff; --bg:#edf1fb; --card:#ffffff;
+  --ink:#14214b; --muted:#6b7794; --line:#e6ebf6;
   --green:#16a34a; --red:#e5484d;
   --radius:18px;
   --shadow:0 8px 24px rgba(28,48,120,.08);
   --font:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
 }
-body.dark{
-  --bg:#0b1126; --card:#121b38; --ink:#eef2ff; --muted:#9aa8cf; --line:rgba(143,179,255,.15);
-  --surface-soft:rgba(79,139,255,.14); --donut-track:#1d2952; --chart-grid:rgba(143,179,255,.14);
-  --chart-axis:#8f9ec7; --chart-label:#cbd5f5; --bar-avg:#3d4e7d;
-  --cmp-track:#1d2952; --cmp-avg:#f8fafc; --thead-bg:#080f2b;
-  --school-accent:#93c5fd; --rank-title:#93c5fd;
-  --cheer-bg:linear-gradient(135deg,#18244d,#211b48);
-  --hint-bg:rgba(79,139,255,.16); --hint-ink:#a5befe;
-  --shadow:0 10px 28px rgba(0,0,0,.35);
-}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-body{font-family:var(--font);color:var(--ink);background:var(--navy-900);min-height:100vh;-webkit-font-smoothing:antialiased;-webkit-print-color-adjust:exact;print-color-adjust:exact;transition:background .2s ease,color .2s ease}
+body{font-family:var(--font);color:var(--ink);background:var(--navy-900);min-height:100vh;-webkit-font-smoothing:antialiased;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 button,input{font-family:inherit}
 svg{display:block}
 :focus-visible{outline:3px solid #8fb3ff;outline-offset:2px}
@@ -48,22 +32,24 @@ svg{display:block}
   background:radial-gradient(1000px 520px at 15% 0%,#1f3a9a 0%,transparent 60%),
              radial-gradient(900px 500px at 100% 100%,#1b2a78 0%,transparent 55%),
              linear-gradient(160deg,var(--navy-950),var(--navy-800))}
-.login-card{width:100%;max-width:440px;background:#fff;color:#14214b;border-radius:24px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.login-card{width:100%;max-width:440px;background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.45)}
 .login-head{background:linear-gradient(180deg,var(--navy-900),var(--navy-800));padding:28px 28px 22px;display:grid;place-items:center}
 .login-head img{width:100%;max-width:340px;height:auto}
 .login-body{padding:28px 30px 30px}
-.login-body h1{font-size:22px;font-weight:800;letter-spacing:-.01em;color:#14214b}
-.field{margin-top:20px}
-.field label{display:block;font-size:13px;font-weight:700;margin-bottom:8px;color:#14214b}
-.field input{width:100%;height:52px;border-radius:14px;border:2px solid #e6ebf6;background:#f7f9ff;padding:0 16px;font-size:18px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#14214b;transition:border-color .15s,background .15s}
+.login-body h1{font-size:22px;font-weight:800;letter-spacing:-.01em}
+.login-body p.lead{margin-top:6px;color:var(--muted);font-size:14px;line-height:1.55}
+.field{margin-top:22px}
+.field label{display:block;font-size:13px;font-weight:700;margin-bottom:8px}
+.field input{width:100%;height:52px;border-radius:14px;border:2px solid var(--line);background:#f7f9ff;padding:0 16px;font-size:18px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);transition:border-color .15s,background .15s}
+.field input::placeholder{letter-spacing:.02em;font-weight:500;color:#9aa5c2;text-transform:none;font-size:15px}
 .field input:focus{outline:none;border-color:var(--blue);background:#fff}
 .field input[aria-invalid="true"]{border-color:var(--red)}
-.hint{margin-top:8px;font-size:12.5px;color:#6b7794}
+.hint{margin-top:8px;font-size:12.5px;color:var(--muted)}
 .error{margin-top:12px;font-size:13.5px;font-weight:600;color:var(--red);min-height:20px}
 .btn-primary{margin-top:10px;width:100%;height:52px;border:0;border-radius:14px;cursor:pointer;font-size:15px;font-weight:700;color:#fff;background:linear-gradient(135deg,#2f6bff,#6a4dff);box-shadow:0 10px 24px rgba(47,107,255,.35);transition:transform .12s,box-shadow .12s,opacity .12s}
 .btn-primary:hover{transform:translateY(-1px)}
 .btn-primary:disabled{opacity:.7;cursor:progress;transform:none}
-.login-foot{margin-top:18px;text-align:center;font-size:12px;color:#6b7794}
+.login-foot{margin-top:18px;text-align:center;font-size:12px;color:var(--muted)}
 
 /* ---------- APP SHELL ---------- */
 .app{display:grid;grid-template-columns:272px 1fr;min-height:100vh;background:linear-gradient(180deg,var(--navy-900),var(--navy-800))}
@@ -71,11 +57,9 @@ svg{display:block}
 .brand img{width:100%;max-width:236px;height:auto;margin:0 auto}
 .brand .tag{margin-top:10px;text-align:center;font-size:12.5px;font-weight:700;letter-spacing:.02em;color:#9fb4ff}
 .nav{display:flex;flex-direction:column;gap:6px;margin-top:6px}
-.nav button{display:flex;align-items:center;gap:13px;width:100%;text-align:left;border:1.5px solid transparent;background:transparent;color:#c7d2f5;font-size:14.5px;font-weight:600;padding:11px 14px;border-radius:12px;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+.nav button{display:flex;align-items:center;gap:13px;width:100%;text-align:left;border:0;background:transparent;color:#c7d2f5;font-size:14.5px;font-weight:600;padding:12px 14px;border-radius:12px;cursor:pointer;transition:background .15s,color .15s}
 .nav button:hover{background:rgba(255,255,255,.07);color:#fff}
 .nav button.active{background:linear-gradient(135deg,#2f6bff,#4a86ff);color:#fff;box-shadow:0 8px 20px rgba(47,107,255,.4)}
-.nav button.btn-exit{border-color:rgba(239,68,68,.78);background:rgba(239,68,68,.10);color:#fecaca}
-.nav button.btn-exit:hover{border-color:#f87171;background:rgba(239,68,68,.24);color:#ffffff}
 .nav svg{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .nav .sep{height:1px;background:rgba(255,255,255,.09);margin:8px 4px}
 .motto{margin-top:auto;border-radius:18px;padding:18px 16px 16px;text-align:center;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.1)}
@@ -84,45 +68,23 @@ svg{display:block}
 .motto strong{display:block;font-size:15px;font-weight:800;line-height:1.35}
 .motto span{display:block;margin-top:6px;font-size:12px;line-height:1.5;color:#b5c3ee}
 
-.main{background:var(--bg);border-top-left-radius:28px;border-bottom-left-radius:28px;padding:26px 28px 22px;min-width:0;transition:background .2s ease}
+.main{background:var(--bg);border-top-left-radius:28px;border-bottom-left-radius:28px;padding:26px 28px 22px;min-width:0}
 .topbar{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .title h1{font-size:25px;font-weight:800;letter-spacing:-.01em;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 .title h1 small{font-size:14px;font-weight:500;color:var(--muted);letter-spacing:0}
 .school-line{margin-top:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.school-line .name{font-size:15.5px;font-weight:800;color:var(--school-accent)}
-.chip{display:inline-flex;align-items:center;height:26px;padding:0 11px;border-radius:99px;font-size:12px;font-weight:700;background:var(--card);border:1px solid var(--line);color:var(--muted)}
-.back-chip{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 12px;border-radius:99px;font-size:12px;font-weight:700;background:var(--surface-soft);border:1px solid rgba(47,107,255,.28);color:#3b82f6;cursor:pointer;transition:background .15s}
-.back-chip:hover{background:rgba(47,107,255,.2)}
+.school-line .name{font-size:15.5px;font-weight:800;color:var(--navy-700)}
+.chip{display:inline-flex;align-items:center;height:26px;padding:0 11px;border-radius:99px;font-size:12px;font-weight:700;background:#fff;border:1px solid var(--line);color:var(--muted)}
 .top-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.pill{display:flex;flex-direction:column;justify-content:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:7px 16px;min-width:120px;box-shadow:var(--shadow)}
+.pill{display:flex;flex-direction:column;justify-content:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:7px 16px;min-width:128px;box-shadow:var(--shadow)}
 .pill span{font-size:11px;color:var(--muted);font-weight:600}
-.pill b{font-size:14px;font-weight:800;color:var(--ink)}
-.print-btn{width:46px;height:46px;border:0;border-radius:14px;cursor:pointer;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#6a4dff,#8b5cf6);box-shadow:0 10px 22px rgba(106,77,255,.35);transition:transform .12s}
-.print-btn:hover{transform:translateY(-1px)}
+.pill b{font-size:14px;font-weight:800}
+.print-btn{width:46px;height:46px;border:0;border-radius:14px;cursor:pointer;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#6a4dff,#8b5cf6);box-shadow:0 10px 22px rgba(106,77,255,.35)}
 .print-btn svg{width:21px;height:21px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
-/* ---------- SUN / MOON DARK MODE TOGGLE ---------- */
-.theme-toggle{
-  height:46px;padding:5px;border-radius:14px;border:1px solid var(--line);
-  background:var(--card);box-shadow:var(--shadow);cursor:pointer;
-  display:inline-flex;align-items:center;gap:4px;
-  transition:transform .12s,border-color .15s,background .2s;
-}
-.theme-toggle:hover{transform:translateY(-1px);border-color:rgba(47,107,255,.45)}
-.tm-slot{
-  width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
-  color:var(--muted);transition:background .2s,color .2s,box-shadow .2s;
-}
-.tm-slot svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-body:not(.dark) .tm-sun{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#ffffff;box-shadow:0 4px 12px rgba(245,158,11,.35)}
-body.dark .tm-moon{background:linear-gradient(135deg,#3b82f6,#6366f1);color:#ffffff;box-shadow:0 4px 12px rgba(59,130,246,.38)}
-
-/* ---------- KPI & CARDS ---------- */
 .kpis{margin-top:20px;display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
-.kpis.cols-3{grid-template-columns:repeat(3,1fr)}
-.kpi{border-radius:var(--radius);padding:18px 16px;color:#fff;display:flex;align-items:center;gap:14px;min-width:0;box-shadow:0 12px 26px rgba(30,50,120,.18);position:relative;overflow:hidden;cursor:pointer;transition:transform .16s ease,box-shadow .16s ease}
-.kpi:hover,.kpi:focus-visible{transform:translateY(-3px);box-shadow:0 16px 32px rgba(24,42,120,.26)}
-.kpi::after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.08);pointer-events:none}
+.kpi{border-radius:var(--radius);padding:18px 16px;color:#fff;display:flex;align-items:center;gap:14px;min-width:0;box-shadow:0 12px 26px rgba(30,50,120,.18);position:relative;overflow:hidden}
+.kpi::after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.08)}
 .kpi .badge{flex:none;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.95)}
 .kpi .badge svg{width:27px;height:27px;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .kpi .txt{min-width:0}
@@ -139,91 +101,55 @@ body.dark .tm-moon{background:linear-gradient(135deg,#3b82f6,#6366f1);color:#fff
 .grid{display:grid;gap:14px;margin-top:14px}
 .row2{grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr) minmax(0,.95fr)}
 .row3{grid-template-columns:1.85fr 1fr}
-.row-half{grid-template-columns:repeat(2,minmax(0,1fr))}
-.row-one{grid-template-columns:minmax(0,1fr)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 18px 16px;box-shadow:var(--shadow);min-width:0;scroll-margin-top:18px;transition:background .2s ease,border-color .2s ease}
-.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.card{background:var(--card);border-radius:var(--radius);padding:18px 18px 16px;box-shadow:var(--shadow);min-width:0;scroll-margin-top:18px}
+.card.flash{animation:flash 1.1s ease}
+@keyframes flash{0%{box-shadow:0 0 0 0 rgba(47,107,255,.55)}100%{box-shadow:0 0 0 14px rgba(47,107,255,0)}}
 .card h2{font-size:13px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;display:flex;align-items:center;gap:8px}
 .card h2 svg{width:17px;height:17px;stroke:#f5a524;fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
 .card .note{font-size:12px;color:var(--muted);margin-top:4px}
-.tip-hint{font-size:11px;font-weight:600;color:var(--hint-ink);background:var(--hint-bg);padding:3px 9px;border-radius:99px;white-space:nowrap;flex:none}
 
 .donut-wrap{display:flex;align-items:center;gap:16px;margin-top:12px;flex-wrap:wrap;justify-content:center}
 .donut-wrap svg{flex:none}
-.donut-seg{cursor:pointer;transition:opacity .15s ease,filter .15s ease}
-.donut-wrap.has-active .donut-seg{opacity:.42}
-.donut-wrap.has-active .donut-seg.is-active{opacity:1;filter:drop-shadow(0 2px 6px rgba(20,33,75,.28))}
-.legend{display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:600;min-width:165px}
-.legend li{list-style:none;display:flex;align-items:center;gap:8px;color:var(--ink);padding:4px 8px;border-radius:8px;cursor:pointer;transition:background .15s ease}
-.legend li:hover,.legend li.is-active{background:var(--surface-soft)}
+.legend{display:flex;flex-direction:column;gap:9px;font-size:12.5px;font-weight:600;min-width:150px}
+.legend li{list-style:none;display:flex;align-items:center;gap:8px;color:var(--ink)}
 .legend i{width:10px;height:10px;border-radius:50%;flex:none}
 .legend em{font-style:normal;color:var(--muted);font-weight:500;margin-left:2px}
 .legend .you{margin-left:auto;font-size:10.5px;font-weight:800;color:#fff;background:var(--blue);padding:2px 8px;border-radius:99px}
 .legend li.mine{font-weight:800}
 
 .chart-scroll{overflow-x:auto;margin-top:8px}
-.chart-scroll svg{width:100%;height:auto}
-.chart-scroll.wide svg{max-height:400px}
-.bar-group{cursor:pointer}
-.bar-bg{fill:transparent;transition:fill .15s ease}
-.bar-group:hover .bar-bg,.bar-group.is-active .bar-bg{fill:rgba(79,139,255,.11)}
-.bar-group rect.bar-mine,.bar-group rect.bar-avg{transition:opacity .15s ease,filter .15s ease}
-.bar-group:hover rect.bar-mine,.bar-group.is-active rect.bar-mine{filter:brightness(1.08)}
-.bar-val{fill:var(--bl-l)}
-body.dark .bar-val{fill:var(--bl-d)}
+.chart-scroll svg{min-width:430px;width:100%;height:auto}
 .legend-inline{display:flex;gap:16px;margin-top:6px;font-size:12px;font-weight:600;color:var(--muted);justify-content:center}
 .legend-inline span{display:flex;align-items:center;gap:6px}
 .legend-inline i{width:11px;height:11px;border-radius:3px}
 
 .ranks{margin-top:10px;display:flex;flex-direction:column}
-.ranks.cols-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px}
-.rank{display:flex;align-items:center;gap:12px;padding:10px 8px;margin:0 -8px;border-radius:12px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .15s ease}
-.ranks.cols-2 .rank{margin:0;border:1px solid var(--line);padding:12px 14px;background:var(--surface-soft)}
-.rank:hover,.rank:focus-visible{background:var(--surface-soft)}
+.rank{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
 .rank:last-child{border-bottom:0}
-.ranks.cols-2 .rank:last-child{border-bottom:1px solid var(--line)}
 .rank .no{flex:none;min-width:38px;height:30px;padding:0 6px;border-radius:99px;display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff}
 .rank .nm{flex:1;min-width:0}
-.rank .nm b{display:block;font-size:13px;font-weight:700;color:var(--rank-title);line-height:1.3}
+.rank .nm b{display:block;font-size:13px;font-weight:700;color:#1f4fd8;line-height:1.3}
 .rank .nm span{font-size:11.5px;color:var(--muted)}
 .rank .pc{font-size:13px;font-weight:800;color:var(--green)}
 .rank .pc.mid{color:#d97706}
 .rank .pc.na{color:var(--muted);font-weight:600}
 
-/* ---------- SUB-TAB INSIGHTS ---------- */
-.insight-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
-.insight{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow)}
-.insight .i-lbl{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}
-.insight .i-val{margin-top:6px;font-size:21px;font-weight:800;color:var(--ink);line-height:1.25}
-.insight .i-sub{margin-top:5px;font-size:12.5px;color:var(--muted);font-weight:600}
-.tier-list{margin-top:12px;display:flex;flex-direction:column;gap:10px}
-.tier-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface-soft)}
-.tier-item.mine{border-color:var(--blue);box-shadow:0 0 0 2px rgba(47,107,255,.18)}
-.tier-item .t-dot{width:12px;height:12px;border-radius:50%;flex:none}
-.tier-item .t-name{font-weight:800;font-size:13.5px;min-width:120px}
-.tier-item .t-bar{flex:1;height:9px;border-radius:99px;background:var(--cmp-track);overflow:hidden}
-.tier-item .t-bar i{display:block;height:100%;border-radius:99px}
-.tier-item .t-cnt{font-size:12.5px;font-weight:700;color:var(--muted);white-space:nowrap}
-
 table{width:100%;border-collapse:separate;border-spacing:0;margin-top:12px;font-size:13px}
 .tbl-scroll{overflow-x:auto}
-thead th{background:var(--thead-bg);color:#fff;font-size:11.5px;font-weight:700;text-align:center;padding:12px 10px;white-space:nowrap}
+thead th{background:var(--navy-900);color:#fff;font-size:11.5px;font-weight:700;text-align:center;padding:12px 10px;white-space:nowrap}
 thead th:first-child{border-top-left-radius:12px;text-align:left;padding-left:16px}
 thead th:last-child{border-top-right-radius:12px}
-tbody tr{transition:background .12s ease}
-tbody tr[data-tip]{cursor:pointer}
-tbody tr[data-tip]:hover,tbody tr[data-tip]:focus-visible{background:var(--surface-soft)}
 tbody td{padding:11px 10px;text-align:center;border-bottom:1px solid var(--line);font-weight:600;white-space:nowrap}
 tbody td:first-child{text-align:left;padding-left:16px;font-weight:700;white-space:normal;min-width:190px}
 tbody tr:last-child td{border-bottom:0}
 .up{color:var(--green)} .down{color:var(--red)}
-.cmp{width:120px;height:8px;border-radius:99px;background:var(--cmp-track);position:relative;margin:0 auto}
+.cmp{width:120px;height:8px;border-radius:99px;background:#e8edf8;position:relative;margin:0 auto}
 .cmp .fill{position:absolute;left:0;top:0;bottom:0;border-radius:99px}
-.cmp .avg{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--cmp-avg);border-radius:2px}
+.cmp .avg{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--navy-900);border-radius:2px}
 .dash{color:var(--muted);font-weight:500}
 
 .side-stack{display:flex;flex-direction:column;gap:14px;min-width:0}
-.cheer{border-radius:var(--radius);padding:16px 16px 14px;background:var(--cheer-bg);border:1px solid var(--line);box-shadow:var(--shadow);display:flex;align-items:center;gap:12px}
+.cheer{border-radius:var(--radius);padding:16px 16px 14px;background:linear-gradient(135deg,#eaf1ff,#f4ecff);box-shadow:var(--shadow);display:flex;align-items:center;gap:12px}
 .cheer b{display:block;font-size:14.5px;font-weight:800;line-height:1.3}
 .cheer p{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.5}
 .stars{display:flex;gap:3px;margin-top:8px}
@@ -231,28 +157,7 @@ tbody tr:last-child td{border-bottom:0}
 .cheer svg.cap{width:84px;height:84px;flex:none}
 .foot{margin-top:16px;text-align:center;font-size:11.5px;color:var(--muted)}
 
-/* ---------- FLOATING OUTPUT TOOLTIP ---------- */
-.chart-tip{
-  position:fixed;left:0;top:0;z-index:9999;pointer-events:none;
-  min-width:170px;max-width:295px;padding:11px 14px;border-radius:14px;
-  background:rgba(11,21,56,.97);color:#fff;border:1px solid rgba(143,179,255,.3);
-  box-shadow:0 16px 38px rgba(8,15,43,.45);backdrop-filter:blur(8px);
-  opacity:0;transform:translateY(4px) scale(.98);transition:opacity .12s ease,transform .12s ease;
-  font-size:12px;line-height:1.45;
-}
-.chart-tip.compact{min-width:0;padding:8px 12px}
-.chart-tip.compact .ct-head{margin-bottom:0;padding-bottom:0;border-bottom:0;font-size:12px}
-.chart-tip.show{opacity:1;transform:translateY(0) scale(1)}
-.chart-tip .ct-head{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;color:#fff;margin-bottom:8px;padding-bottom:7px;border-bottom:1px solid rgba(255,255,255,.12)}
-.chart-tip .ct-dot{width:9px;height:9px;border-radius:50%;flex:none}
-.chart-tip .ct-rows{display:flex;flex-direction:column;gap:4px}
-.chart-tip .ct-row{display:flex;align-items:baseline;justify-content:space-between;gap:14px}
-.chart-tip .ct-k{color:#b6c4ef;font-weight:500}
-.chart-tip .ct-v{font-weight:700;color:#fff;text-align:right}
-.chart-tip .ct-v.pos{color:#4ade80}
-.chart-tip .ct-v.neg{color:#fb7185}
-.chart-tip .ct-v.accent{color:#93c5fd}
-.chart-tip .ct-note{margin-top:7px;padding-top:6px;border-top:1px dashed rgba(255,255,255,.14);font-size:11px;color:#cbd5f5}
+.empty{padding:60px 20px;text-align:center;color:var(--muted)}
 
 /* ---------- RESPONSIVE ---------- */
 @media (max-width:1320px){
@@ -261,43 +166,40 @@ tbody tr:last-child td{border-bottom:0}
   .row2 .card:nth-child(3){grid-column:1 / -1}
 }
 @media (max-width:1060px){
-  .row3,.row-half,.insight-grid,.ranks.cols-2{grid-template-columns:1fr}
+  .row3{grid-template-columns:1fr}
 }
 @media (max-width:900px){
   .app{grid-template-columns:1fr;background:var(--bg)}
-  .sidebar{position:static;height:auto;padding:14px 16px;gap:12px}
-  .brand{display:flex;align-items:center;justify-content:space-between;gap:12px}
-  .brand img{max-width:190px;margin:0}
-  .brand .tag,.nav .sep,.motto{display:none}
-  .nav{flex-direction:row;overflow-x:auto;gap:8px;margin-top:0;padding-bottom:2px}
-  .nav button{width:auto;white-space:nowrap;padding:9px 13px;font-size:13px;background:rgba(255,255,255,.08)}
-  .nav button.btn-exit{margin-top:0;margin-left:auto}
+  .sidebar{position:static;height:auto;flex-direction:row;align-items:center;justify-content:space-between;padding:14px 18px;gap:12px}
+  .brand{flex:1;max-width:230px}
+  .brand .tag,.nav .nav-link,.nav .sep,.motto{display:none}
+  .nav{margin:0}
+  .nav button{padding:10px 14px;font-size:13px;background:rgba(255,255,255,.1)}
   .main{border-radius:24px 24px 0 0;padding:20px 16px 18px}
   .row2{grid-template-columns:1fr}
   .row2 .card:nth-child(3){grid-column:auto}
 }
 @media (max-width:640px){
-  .kpis,.kpis.cols-3{grid-template-columns:repeat(2,1fr)}
+  .kpis{grid-template-columns:repeat(2,1fr)}
   .kpi{flex-direction:column;align-items:flex-start;gap:10px}
   .kpi .val{font-size:26px}
   .title h1{font-size:21px}
   .top-actions{width:100%}
-  .tip-hint{display:none}
-  .chart-scroll svg{min-width:360px}
 }
 @media (max-width:420px){
-  .kpis,.kpis.cols-3{grid-template-columns:1fr}
+  .kpis{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
+  .card.flash{animation:none}
   *{transition:none!important}
 }
 @media print{
-  body,body.dark{background:#fff;--bg:#fff;--card:#fff;--ink:#14214b;--muted:#6b7794;--line:#e6ebf6;--donut-track:#eef2fb;--chart-grid:#e8edf8;--chart-axis:#8a95b3;--chart-label:#43507a;--bar-avg:#cbd5ea;--cmp-track:#e8edf8;--cmp-avg:#0b1538;--thead-bg:#0b1538;--school-accent:#182a78;--rank-title:#1f4fd8}
+  body{background:#fff}
   .app{display:block;background:#fff}
-  .sidebar,.print-btn,.theme-toggle,.back-chip,.top-actions .pill:last-of-type,.chart-tip,.tip-hint{display:none!important}
+  .sidebar,.print-btn,.top-actions .pill:last-of-type{display:none!important}
   .main{border-radius:0;padding:0;background:#fff}
-  .card,.kpi,.insight{box-shadow:none;border:1px solid #e6ebf6;break-inside:avoid}
+  .card,.kpi{box-shadow:none;border:1px solid var(--line);break-inside:avoid}
   .kpis{grid-template-columns:repeat(5,1fr)}
   .row2{grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr) minmax(0,.95fr)}
   .row3{grid-template-columns:1.85fr 1fr}
@@ -316,14 +218,15 @@ tbody tr:last-child td{border-bottom:0}
     </div>
     <div class="login-body">
       <h1>Dashboard Prestasi Sekolah</h1>
+      <p class="lead">Masukkan kod sekolah anda untuk melihat data prestasi sekolah. Hanya data bagi kod yang dimasukkan akan dipaparkan.</p>
       <form id="loginForm" novalidate>
         <div class="field">
           <label for="kod">Kod sekolah</label>
-          <input id="kod" name="kod" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" aria-describedby="kodHint kodErr" required>
-          <p class="hint" id="kodHint">Masukkan kod institusi sekolah, contoh XBAxxxx</p>
+          <input id="kod" name="kod" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="Contoh: XBA4303" aria-describedby="kodHint kodErr" required>
+          <p class="hint" id="kodHint">Kod institusi sekolah, contohnya XBA4303 atau XEE4374.</p>
         </div>
         <p class="error" id="kodErr" role="alert" aria-live="assertive"></p>
-        <button class="btn-primary" id="kodBtn" type="submit">Akses Dashboard Sekolah</button>
+        <button class="btn-primary" id="kodBtn" type="submit">Lihat dashboard</button>
       </form>
       <p class="login-foot">Pejabat Pendidikan Daerah Tuaran</p>
     </div>
@@ -338,30 +241,30 @@ tbody tr:last-child td{border-bottom:0}
       <div class="tag">Dashboard Prestasi Sekolah</div>
     </div>
     <nav class="nav" aria-label="Menu dashboard">
-      <button type="button" class="nav-link active" data-tab="overview">
+      <button type="button" class="nav-link active" data-target="top">
         <svg viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
         Gambaran Keseluruhan
       </button>
-      <button type="button" class="nav-link" data-tab="komponen">
+      <button type="button" class="nav-link" data-target="card-komponen">
         <svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
         Skor Komponen
       </button>
-      <button type="button" class="nav-link" data-tab="kedudukan">
+      <button type="button" class="nav-link" data-target="card-kedudukan">
         <svg viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
         Kedudukan dalam PPD
       </button>
-      <button type="button" class="nav-link" data-tab="taraf">
+      <button type="button" class="nav-link" data-target="card-taraf">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
         Taburan Taraf
       </button>
-      <button type="button" class="nav-link" data-tab="butiran">
+      <button type="button" class="nav-link" data-target="card-butiran">
         <svg viewBox="0 0 24 24"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></svg>
         Butiran Skor
       </button>
       <div class="sep"></div>
-      <button type="button" class="btn-exit" id="logoutBtn">
+      <button type="button" id="logoutBtn">
         <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
-        Keluar
+        Tukar kod sekolah
       </button>
     </nav>
     <div class="motto">
@@ -376,8 +279,6 @@ tbody tr:last-child td{border-bottom:0}
   </main>
 </div>
 
-<div class="chart-tip" id="chartTip" role="status" aria-live="polite" aria-hidden="true"></div>
-
 <script>
 (function(){
 'use strict';
@@ -387,32 +288,6 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const isNum = v => typeof v === 'number' && isFinite(v);
 const fmt = (v, d=2) => isNum(v) ? v.toFixed(d) : '–';
 const STORE_KEY = 'ppdt_kod_sekolah';
-const THEME_KEY = 'ppdt_theme';
-const BTN_LABEL = 'Akses Dashboard Sekolah';
-
-let currentData = null;
-let activeTab = 'overview';
-
-/* ---------- tema gelap / cerah ---------- */
-function isDark(){ return document.body.classList.contains('dark'); }
-function applyTheme(dark){
-  document.body.classList.toggle('dark', !!dark);
-  try { localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light'); } catch(e) {}
-  syncThemeButton();
-}
-function themeTipItem(){
-  return isDark()
-    ? { title: 'Turn off dark mode', compact: true, color: '#60a5fa' }
-    : { title: 'Turn on dark mode', compact: true, color: '#f59e0b' };
-}
-function syncThemeButton(){
-  const btn = $('#themeBtn');
-  if(!btn) return;
-  const dark = isDark();
-  btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
-  btn.setAttribute('aria-label', dark ? 'Turn off dark mode' : 'Turn on dark mode');
-  tipRegistry['theme-toggle'] = themeTipItem();
-}
 
 /* ---------- ikon ---------- */
 const ICON = {
@@ -432,91 +307,6 @@ const TARAF_COLOR = {
 };
 const BAR_COLOR = [['#2b4eea','#5b8cff'],['#6d28d9','#a678ff'],['#f08a00','#ffbe3d'],['#0f9d58','#4ade80'],['#0e7fa8','#22d3ee'],['#d6336c','#ff7aa8']];
 
-/* ---------- sistem tooltip interaktif ---------- */
-const tipEl = $('#chartTip');
-let tipRegistry = {};
-
-function renderTipMarkup(item){
-  const rows = (item.rows || []).map(([k, v, cls]) =>
-    `<div class="ct-row"><span class="ct-k">${esc(k)}</span><span class="ct-v ${cls||''}">${esc(v)}</span></div>`
-  ).join('');
-  const note = item.note ? `<div class="ct-note">${esc(item.note)}</div>` : '';
-  return `<div class="ct-head">${item.color ? `<span class="ct-dot" style="background:${esc(item.color)}"></span>` : ''}<span>${esc(item.title)}</span></div>${rows ? `<div class="ct-rows">${rows}</div>` : ''}${note}`;
-}
-
-function positionTip(x, y){
-  const pad = 14;
-  const r = tipEl.getBoundingClientRect();
-  const vw = window.innerWidth, vh = window.innerHeight;
-  let left = x + 16;
-  let top = y + 16;
-  if(left + r.width + pad > vw) left = x - r.width - 16;
-  if(top + r.height + pad > vh) top = y - r.height - 16;
-  left = Math.max(pad, Math.min(vw - r.width - pad, left));
-  top = Math.max(pad, Math.min(vh - r.height - pad, top));
-  tipEl.style.left = left + 'px';
-  tipEl.style.top = top + 'px';
-}
-
-function showTip(id, x, y){
-  const item = tipRegistry[id];
-  if(!item) return;
-  tipEl.classList.toggle('compact', !!item.compact);
-  tipEl.innerHTML = renderTipMarkup(item);
-  tipEl.classList.add('show');
-  tipEl.setAttribute('aria-hidden', 'false');
-  positionTip(x, y);
-}
-
-function hideTip(){
-  tipEl.classList.remove('show', 'compact');
-  tipEl.setAttribute('aria-hidden', 'true');
-}
-
-function clearActiveStates(){
-  $$('.donut-wrap.has-active').forEach(w => w.classList.remove('has-active'));
-  $$('.is-active').forEach(el => el.classList.remove('is-active'));
-}
-
-function activateGroup(group, key){
-  if(!group || !key) return;
-  const wrap = document.querySelector(`[data-sync-group="${group}"]`);
-  if(wrap && wrap.classList.contains('donut-wrap')) wrap.classList.add('has-active');
-  $$(`[data-sync="${group}:${key}"]`).forEach(el => el.classList.add('is-active'));
-}
-
-function bindInteractiveTips(){
-  const dash = $('#dash');
-  $$('[data-tip]', dash).forEach(el => {
-    const id = el.dataset.tip;
-    const sync = el.dataset.sync || '';
-    const [group, key] = sync.split(':');
-
-    el.addEventListener('pointerenter', e => {
-      clearActiveStates();
-      if(group && key) activateGroup(group, key);
-      showTip(id, e.clientX, e.clientY);
-    });
-    el.addEventListener('pointermove', e => {
-      if(tipEl.classList.contains('show')) positionTip(e.clientX, e.clientY);
-    });
-    el.addEventListener('pointerleave', () => {
-      clearActiveStates();
-      hideTip();
-    });
-    el.addEventListener('focus', () => {
-      clearActiveStates();
-      if(group && key) activateGroup(group, key);
-      const rect = el.getBoundingClientRect();
-      showTip(id, rect.left + rect.width / 2, rect.top + rect.height / 2);
-    });
-    el.addEventListener('blur', () => {
-      clearActiveStates();
-      hideTip();
-    });
-  });
-}
-
 /* ---------- carta ---------- */
 function donut(segs, o){
   const size = o.size || 190, thick = o.thick || 34, cx = size/2, cy = size/2;
@@ -529,55 +319,51 @@ function donut(segs, o){
     if(!s.value) return;
     const len = s.value/total*C, dash = Math.max(len-gap, .5);
     const w = i === o.hi ? thick+8 : thick;
-    const attrs = s.tipId ? ` class="donut-seg" tabindex="0" data-tip="${esc(s.tipId)}" data-sync="${esc(o.group)}:${esc(s.syncKey)}" aria-label="${esc(s.aria || s.name)}"` : '';
-    arcs += `<circle${attrs} cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${s.color}" stroke-width="${w}" stroke-dasharray="${dash} ${C-dash}" stroke-dashoffset="${-off}" transform="rotate(-90 ${cx} ${cy})"/>`;
+    arcs += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${s.color}" stroke-width="${w}" stroke-dasharray="${dash} ${C-dash}" stroke-dashoffset="${-off}" transform="rotate(-90 ${cx} ${cy})"/>`;
     const pct = s.value/total*100;
     if(pct >= 7){
       const a = ((off + len/2)/C)*2*Math.PI - Math.PI/2;
-      const fs = thick >= 30 ? 11 : 9.5;
-      labels += `<text pointer-events="none" x="${cx + r*Math.cos(a)}" y="${cy + r*Math.sin(a)}" text-anchor="middle" dominant-baseline="central" font-size="${fs}" font-weight="700" fill="${s.dark?'#43507a':'#fff'}">${pct.toFixed(1)}%</text>`;
+      labels += `<text x="${cx + r*Math.cos(a)}" y="${cy + r*Math.sin(a)}" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" fill="${s.dark?'#43507a':'#fff'}">${pct.toFixed(1)}%</text>`;
     }
     off += len;
   });
   return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="${esc(o.aria||'Carta donat')}">
-    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--donut-track)" stroke-width="${thick}"/>
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#eef2fb" stroke-width="${thick}"/>
     ${arcs}${labels}
-    <circle pointer-events="none" cx="${cx}" cy="${cy}" r="${r - thick/2 - 2}" fill="var(--card)"/>
-    <text pointer-events="none" x="${cx}" y="${cy-3}" text-anchor="middle" font-size="${o.bigSize||28}" font-weight="800" fill="var(--ink)">${esc(o.big)}</text>
-    <text pointer-events="none" x="${cx}" y="${cy+18}" text-anchor="middle" font-size="10.5" font-weight="700" letter-spacing=".06em" fill="var(--muted)">${esc(o.small)}</text>
+    <circle cx="${cx}" cy="${cy}" r="${r - thick/2 - 2}" fill="#fff"/>
+    <text x="${cx}" y="${cy-3}" text-anchor="middle" font-size="${o.bigSize||28}" font-weight="800" fill="#14214b">${esc(o.big)}</text>
+    <text x="${cx}" y="${cy+18}" text-anchor="middle" font-size="10.5" font-weight="700" letter-spacing=".06em" fill="#6b7794">${esc(o.small)}</text>
   </svg>`;
 }
 
 function barChart(items){
-  const W = 560, H = 304, L = 40, R = 10, T = 26, B = 58;
+  const W = 560, H = 300, L = 40, R = 10, T = 22, B = 58;
   const pw = W-L-R, ph = H-T-B, n = items.length, slot = pw/n;
   const y = v => T + ph - (v/100)*ph;
   let g = '', defs = '';
   for(let t=0; t<=100; t+=20){
-    g += `<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--chart-grid)" stroke-width="1"/>
-          <text x="${L-8}" y="${y(t)}" text-anchor="end" dominant-baseline="central" font-size="10.5" fill="var(--chart-axis)" font-weight="600">${t}</text>`;
+    g += `<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="#e8edf8" stroke-width="1"/>
+          <text x="${L-8}" y="${y(t)}" text-anchor="end" dominant-baseline="central" font-size="10.5" fill="#8a95b3" font-weight="600">${t}</text>`;
   }
   items.forEach((it,i)=>{
     const cx = L + slot*i + slot/2, bw = 26, aw = 15, gp = 4;
     const [c1,c2] = BAR_COLOR[i % BAR_COLOR.length];
     defs += `<linearGradient id="bg${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c2}"/><stop offset="1" stop-color="${c1}"/></linearGradient>`;
     const x1 = cx - (bw+aw+gp)/2, x2 = x1 + bw + gp;
-    let inner = `<rect class="bar-bg" x="${L + slot*i + 4}" y="${T - 14}" width="${slot - 8}" height="${ph + 48}" rx="12"/>`;
     if(isNum(it.value)){
       const h = Math.max(ph*it.value/100, 2);
-      inner += `<rect class="bar-mine" x="${x1}" y="${T+ph-h}" width="${bw}" height="${h}" rx="6" fill="url(#bg${i})"/>
-                <text class="bar-val" style="--bl-l:${c1};--bl-d:${c2}" pointer-events="none" x="${x1+bw/2}" y="${T+ph-h-6}" text-anchor="middle" font-size="11" font-weight="800">${it.value.toFixed(1)}</text>`;
+      g += `<rect x="${x1}" y="${T+ph-h}" width="${bw}" height="${h}" rx="6" fill="url(#bg${i})"/>
+            <text x="${x1+bw/2}" y="${T+ph-h-6}" text-anchor="middle" font-size="11" font-weight="800" fill="${c1}">${it.value.toFixed(1)}</text>`;
     } else {
-      inner += `<text pointer-events="none" x="${x1+bw/2}" y="${T+ph-8}" text-anchor="middle" font-size="10" font-weight="600" fill="var(--chart-axis)">Tiada</text>`;
+      g += `<text x="${x1+bw/2}" y="${T+ph-8}" text-anchor="middle" font-size="10" font-weight="600" fill="#8a95b3">Tiada</text>`;
     }
     if(isNum(it.avg)){
       const h = Math.max(ph*it.avg/100, 2);
-      inner += `<rect class="bar-avg" x="${x2}" y="${T+ph-h}" width="${aw}" height="${h}" rx="5" fill="var(--bar-avg)"/>`;
+      g += `<rect x="${x2}" y="${T+ph-h}" width="${aw}" height="${h}" rx="5" fill="#cbd5ea"/>`;
     }
     it.label.forEach((ln,k)=>{
-      inner += `<text pointer-events="none" x="${cx}" y="${T+ph+20+k*14}" text-anchor="middle" font-size="11" font-weight="600" fill="var(--chart-label)">${esc(ln)}</text>`;
+      g += `<text x="${cx}" y="${T+ph+20+k*14}" text-anchor="middle" font-size="11" font-weight="600" fill="#43507a">${esc(ln)}</text>`;
     });
-    g += `<g class="bar-group" tabindex="0" data-tip="${esc(it.tipId)}" data-sync="bar:${esc(it.k)}" aria-label="${esc(it.fullName)}">${inner}</g>`;
   });
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Carta bar skor sekolah berbanding purata PPD"><defs>${defs}</defs>${g}</svg>`;
 }
@@ -596,133 +382,50 @@ function tierColor(pct){
   return '#3b82f6';
 }
 
-const TAB_META = {
-  overview: ['Gambaran Keseluruhan', 'Prestasi sekolah sepintas lalu'],
-  komponen: ['Skor Komponen', 'Perbandingan terperinci skor sekolah berbanding purata PPD'],
-  kedudukan: ['Kedudukan dalam PPD', 'Analisis kedudukan dan persentil sekolah dalam daerah Tuaran'],
-  taraf: ['Taburan Taraf', 'Kedudukan taraf sekolah dalam taburan PPD Tuaran'],
-  butiran: ['Butiran Skor', 'Jadual lengkap komponen, beza purata dan kedudukan']
-};
-
 /* ---------- binaan dashboard ---------- */
 function render(data){
-  currentData = data;
   const s = data.school, D = data.district, S = D.stats;
-  tipRegistry = {};
-  tipRegistry['theme-toggle'] = themeTipItem();
-
   const diff = k => (isNum(s[k]) && isNum(S[k].avg)) ? s[k] - S[k].avg : null;
   const vsAvg = k => isNum(diff(k)) ? `${delta(diff(k))} vs purata PPD` : 'Tiada data perbandingan';
-  const diffRow = k => {
-    const d = diff(k);
-    if(!isNum(d)) return ['Beza vs Purata PPD', 'Tiada data', ''];
-    return ['Beza vs Purata PPD', `${d >= 0 ? '▲ +' : '▼ −'}${Math.abs(d).toFixed(2)}`, d >= 0 ? 'pos' : 'neg'];
-  };
-  const rankText = k => isNum(S[k].rank) ? `#${S[k].rank} / ${S[k].total} (Persentil ${S[k].percentile}%)` : 'Tiada data';
-
-  /* tooltip KPI */
-  tipRegistry['kpi-std5'] = {
-    title:'Skor Keseluruhan Standard 5', color:'#3b82f6',
-    rows:[['Skor Sekolah', fmt(s.std5), 'accent'], ['Purata PPD', fmt(S.std5.avg)], diffRow('std5'), ['Kedudukan', rankText('std5')]]
-  };
-  tipRegistry['kpi-skpm'] = {
-    title:'SKPM Kualiti@Sekolah', color:'#22c55e',
-    rows:[['Skor Sekolah', fmt(s.skpm), 'accent'], ['Purata PPD', fmt(S.skpm.avg)], diffRow('skpm'), ['Kedudukan', rankText('skpm')]]
-  };
-  tipRegistry['kpi-km'] = {
-    title:'Kemenjadian Murid', color:'#9b5cf6',
-    rows:[
-      ['Skor Sebelum', fmt(s.kmPrev)],
-      ['Skor Kini', fmt(s.kmNow), 'accent'],
-      ['% Peningkatan', isNum(s.peningkatan) ? `${s.peningkatan>=0?'+':''}${s.peningkatan.toFixed(2)}%` : '–', isNum(s.peningkatan) ? (s.peningkatan>=0?'pos':'neg') : ''],
-      ['Purata PPD (Kini)', fmt(S.kmNow.avg)],
-      ['Kedudukan', rankText('kmNow')]
-    ]
-  };
-  tipRegistry['kpi-pengurusan'] = {
-    title:'Skor Pengurusan (Standard 1 - 3.3)', color:'#f59e0b',
-    rows:[['Skor Sekolah', fmt(s.pengurusan), 'accent'], ['Purata PPD', fmt(S.pengurusan.avg)], diffRow('pengurusan'), ['Kedudukan', rankText('pengurusan')]]
-  };
-  tipRegistry['kpi-taraf'] = {
-    title:'Status Taraf 2025', color:'#16b8c9',
-    rows:[
-      ['Taraf 2025', s.taraf || '–', 'accent'],
-      ['Taraf Ditetapkan Sekolah', s.tarafSekolah || '–'],
-      ['Permohonan Pengesahan Cemerlang', s.pengesahan === 'YA' ? 'Ya' : s.pengesahan === 'TIDAK' ? 'Tidak' : 'Tiada']
-    ]
-  };
 
   const kpis = `
   <section class="kpis" aria-label="Petunjuk utama">
-    <div class="kpi k-blue" tabindex="0" data-tip="kpi-std5"><div class="badge">${icon('target','#2b4eea')}</div><div class="txt"><div class="lbl">Skor Standard 5</div><div class="val">${fmt(s.std5)}</div><div class="sub">${vsAvg('std5')}</div></div></div>
-    <div class="kpi k-green" tabindex="0" data-tip="kpi-skpm"><div class="badge">${icon('award','#0f9d58')}</div><div class="txt"><div class="lbl">SKPM Kualiti@Sekolah</div><div class="val">${fmt(s.skpm)}</div><div class="sub">${vsAvg('skpm')}</div></div></div>
-    <div class="kpi k-purple" tabindex="0" data-tip="kpi-km"><div class="badge">${icon('trend','#6d28d9')}</div><div class="txt"><div class="lbl">Kemenjadian Murid</div><div class="val">${fmt(s.kmNow)}</div><div class="sub">${isNum(s.peningkatan) ? delta(s.peningkatan,'%') + ' berbanding sebelum' : 'Tiada data peningkatan'}</div></div></div>
-    <div class="kpi k-orange" tabindex="0" data-tip="kpi-pengurusan"><div class="badge">${icon('brief','#d97706')}</div><div class="txt"><div class="lbl">Skor Pengurusan</div><div class="val">${fmt(s.pengurusan)}</div><div class="sub">${vsAvg('pengurusan')}</div></div></div>
-    <div class="kpi k-teal" tabindex="0" data-tip="kpi-taraf"><div class="badge">${icon('trophy','#0e7fa8')}</div><div class="txt"><div class="lbl">Taraf 2025</div><div class="val sm">${esc(s.taraf || '–')}</div><div class="sub">Permohonan pengesahan cemerlang: ${s.pengesahan === 'YA' ? 'Ya' : s.pengesahan === 'TIDAK' ? 'Tidak' : 'Tiada'}</div></div></div>
+    <div class="kpi k-blue"><div class="badge">${icon('target','#2b4eea')}</div><div class="txt"><div class="lbl">Skor Standard 5</div><div class="val">${fmt(s.std5)}</div><div class="sub">${vsAvg('std5')}</div></div></div>
+    <div class="kpi k-green"><div class="badge">${icon('award','#0f9d58')}</div><div class="txt"><div class="lbl">SKPM Kualiti@Sekolah</div><div class="val">${fmt(s.skpm)}</div><div class="sub">${vsAvg('skpm')}</div></div></div>
+    <div class="kpi k-purple"><div class="badge">${icon('trend','#6d28d9')}</div><div class="txt"><div class="lbl">Kemenjadian Murid</div><div class="val">${fmt(s.kmNow)}</div><div class="sub">${isNum(s.peningkatan) ? delta(s.peningkatan,'%') + ' berbanding sebelum' : 'Tiada data peningkatan'}</div></div></div>
+    <div class="kpi k-orange"><div class="badge">${icon('brief','#d97706')}</div><div class="txt"><div class="lbl">Skor Pengurusan</div><div class="val">${fmt(s.pengurusan)}</div><div class="sub">${vsAvg('pengurusan')}</div></div></div>
+    <div class="kpi k-teal"><div class="badge">${icon('trophy','#0e7fa8')}</div><div class="txt"><div class="lbl">Taraf 2025</div><div class="val sm">${esc(s.taraf || '–')}</div><div class="sub">Permohonan pengesahan cemerlang: ${s.pengesahan === 'YA' ? 'Ya' : s.pengesahan === 'TIDAK' ? 'Tidak' : 'Tiada'}</div></div></div>
   </section>`;
 
   /* donut taraf */
-  const tSegs = D.taraf.map((t, idx) => {
-    const color = TARAF_COLOR[t.taraf] || '#999';
-    const label = t.taraf.replace('CEMERLANG','Cemerlang').replace('BAIK','Baik').replace('SEDERHANA','Sederhana');
-    const pct = D.totalSchools ? ((t.count / D.totalSchools) * 100).toFixed(1) : '0.0';
-    const tipId = `taraf-${idx}`;
-    tipRegistry[tipId] = {
-      title: `Taraf ${label}`,
-      color,
-      rows: [
-        ['Bilangan Sekolah', `${t.count} daripada ${D.totalSchools}`, 'accent'],
-        ['Peratusan PPD', `${pct}%`],
-        ['Status Sekolah Anda', t.taraf === s.taraf ? 'Taraf semasa sekolah anda' : 'Bukan taraf semasa sekolah']
-      ]
-    };
-    return {value:t.count, color, name:t.taraf, label, pct, tipId, syncKey:t.taraf, aria:`Taraf ${label}: ${t.count} sekolah (${pct}%)`};
-  });
+  const tSegs = D.taraf.map(t => ({value:t.count, color:TARAF_COLOR[t.taraf] || '#999', name:t.taraf}));
   const hi = tSegs.findIndex(t => t.name === s.taraf);
-  const tLegend = tSegs.map(t => `<li tabindex="0" class="${t.name===s.taraf?'mine':''}" data-tip="${esc(t.tipId)}" data-sync="taraf:${esc(t.syncKey)}"><i style="background:${t.color}"></i>${esc(t.label)} <em>${t.value}</em>${t.name===s.taraf?'<span class="you">Anda</span>':''}</li>`).join('');
-  const cardTaraf = (large) => `
+  const tLegend = tSegs.map(t => `<li class="${t.name===s.taraf?'mine':''}"><i style="background:${t.color}"></i>${esc(t.name.replace('CEMERLANG','Cemerlang').replace('BAIK','Baik').replace('SEDERHANA','Sederhana'))} <em>${t.value}</em>${t.name===s.taraf?'<span class="you">Anda</span>':''}</li>`).join('');
+  const cardTaraf = `
   <section class="card" id="card-taraf">
-    <div class="card-head">
-      <div><h2>Ringkasan Taraf PPD</h2><p class="note">Bilangan sekolah mengikut Taraf 2025</p></div>
-      <span class="tip-hint">Arahkan kursor</span>
-    </div>
-    <div class="donut-wrap" data-sync-group="taraf">
-      ${donut(tSegs,{size:large?230:190,thick:large?38:34,hi,group:'taraf',big:String(D.totalSchools),small:'SEKOLAH',aria:'Taburan taraf sekolah PPD Tuaran'})}
+    <h2>Ringkasan Taraf PPD</h2>
+    <p class="note">Bilangan sekolah mengikut Taraf 2025</p>
+    <div class="donut-wrap">
+      ${donut(tSegs,{size:190,thick:34,hi,big:String(D.totalSchools),small:'SEKOLAH',aria:'Taburan taraf sekolah PPD Tuaran'})}
       <ul class="legend">${tLegend}</ul>
     </div>
   </section>`;
 
   /* bar komponen */
   const comps = [
-    {label:['Standard 5'], fullName:'Skor Keseluruhan Standard 5', k:'std5'},
-    {label:['Kemenjadian','Murid'], fullName:'Kemenjadian Murid (Kini)', k:'kmNow'},
-    {label:['Pengurusan'], fullName:'Skor Pengurusan (Standard 1 - 3.3)', k:'pengurusan'},
-    {label:['Pencerapan','Akhir'], fullName:'Skor Pencerapan Akhir', k:'pencerapan'},
-    {label:['SKPK'], fullName:'Skor SKPK', k:'skpk'},
-    {label:['SKPM','Kualiti'], fullName:'Skor SKPM Kualiti@Sekolah', k:'skpm'}
-  ].map((c, idx) => {
-    const tipId = `bar-${c.k}`;
-    const val = s[c.k], avg = S[c.k].avg;
-    tipRegistry[tipId] = {
-      title: c.fullName,
-      color: BAR_COLOR[idx % BAR_COLOR.length][0],
-      rows: [
-        ['Skor Sekolah', isNum(val) ? fmt(val) : 'Tiada data', 'accent'],
-        ['Purata PPD', isNum(avg) ? fmt(avg) : 'Tiada data'],
-        diffRow(c.k),
-        ['Kedudukan', rankText(c.k)]
-      ]
-    };
-    return {k:c.k, label:c.label, fullName:c.fullName, value:val, avg, tipId};
-  });
-  const cardKomp = (wide) => `
+    {label:['Standard 5'], k:'std5'},
+    {label:['Kemenjadian','Murid'], k:'kmNow'},
+    {label:['Pengurusan'], k:'pengurusan'},
+    {label:['Pencerapan','Akhir'], k:'pencerapan'},
+    {label:['SKPK'], k:'skpk'},
+    {label:['SKPM','Kualiti'], k:'skpm'}
+  ].map(c => ({label:c.label, value:s[c.k], avg:S[c.k].avg}));
+  const cardKomp = `
   <section class="card" id="card-komponen">
-    <div class="card-head">
-      <div><h2>Skor Mengikut Komponen</h2><p class="note">Skor sekolah berbanding purata ${D.totalSchools} sekolah PPD Tuaran</p></div>
-      <span class="tip-hint">Arahkan kursor</span>
-    </div>
-    <div class="chart-scroll${wide?' wide':''}">${barChart(comps)}</div>
-    <div class="legend-inline"><span><i style="background:linear-gradient(135deg,#2b4eea,#5b8cff)"></i>Sekolah anda</span><span><i style="background:var(--bar-avg)"></i>Purata PPD</span></div>
+    <h2>Skor Mengikut Komponen</h2>
+    <p class="note">Skor sekolah berbanding purata ${D.totalSchools} sekolah PPD Tuaran</p>
+    <div class="chart-scroll">${barChart(comps)}</div>
+    <div class="legend-inline"><span><i style="background:linear-gradient(135deg,#2b4eea,#5b8cff)"></i>Sekolah anda</span><span><i style="background:#cbd5ea"></i>Purata PPD</span></div>
   </section>`;
 
   /* kedudukan */
@@ -732,27 +435,13 @@ function render(data){
   ].map(([k,name]) => {
     const st = S[k];
     if(!isNum(st.rank)) return `<div class="rank"><div class="no" style="background:#9aa5c2">–</div><div class="nm"><b>${name}</b><span>Tiada data untuk sekolah ini</span></div><div class="pc na">–</div></div>`;
-    const tipId = `rank-${k}`;
-    tipRegistry[tipId] = {
-      title: name,
-      color: tierColor(st.percentile),
-      rows: [
-        ['Skor Sekolah', fmt(s[k]), 'accent'],
-        ['Purata PPD', fmt(st.avg)],
-        diffRow(k),
-        ['Kedudukan', `#${st.rank} daripada ${st.total} sekolah`],
-        ['Sekolah Lebih Rendah', `${st.below} sekolah (${st.percentile}%)`]
-      ]
-    };
-    return `<div class="rank" tabindex="0" data-tip="${esc(tipId)}"><div class="no" style="background:${tierColor(st.percentile)}">#${st.rank}</div><div class="nm"><b>${name}</b><span>Kedudukan ${st.rank} daripada ${st.total} sekolah</span></div><div class="pc ${st.percentile>=50?'':'mid'}">${st.percentile}%</div></div>`;
+    return `<div class="rank"><div class="no" style="background:${tierColor(st.percentile)}">#${st.rank}</div><div class="nm"><b>${name}</b><span>Kedudukan ${st.rank} daripada ${st.total} sekolah</span></div><div class="pc ${st.percentile>=50?'':'mid'}">${st.percentile}%</div></div>`;
   }).join('');
-  const cardRank = (twoCols) => `
+  const cardRank = `
   <section class="card" id="card-kedudukan">
-    <div class="card-head">
-      <div><h2>${icon('trophy','#f5a524')}Kedudukan dalam PPD</h2><p class="note">Peratus ialah bahagian sekolah PPD yang skornya lebih rendah</p></div>
-      <span class="tip-hint">Arahkan kursor</span>
-    </div>
-    <div class="ranks${twoCols?' cols-2':''}">${rankRows}</div>
+    <h2>${icon('trophy','#f5a524')}Kedudukan dalam PPD</h2>
+    <p class="note">Peratus ialah bahagian sekolah PPD yang skornya lebih rendah</p>
+    <div class="ranks">${rankRows}</div>
   </section>`;
 
   /* jadual */
@@ -768,31 +457,15 @@ function render(data){
   ].map(([k,name,bar]) => {
     const v = s[k], st = S[k], d = diff(k);
     if(!isNum(v)) return `<tr><td>${name}</td><td class="dash" colspan="5">Tiada data untuk sekolah ini</td></tr>`;
-    const unit = k === 'peningkatan' ? '%' : '';
-    const tipId = `tbl-${k}`;
-    tipRegistry[tipId] = {
-      title: name,
-      color: d >= 0 ? '#16a34a' : '#f08a00',
-      rows: [
-        ['Skor Sekolah', `${fmt(v)}${unit}`, 'accent'],
-        ['Purata PPD', `${fmt(st.avg)}${unit}`],
-        ['Beza', `${d>=0?'+':'−'}${Math.abs(d).toFixed(2)}`, d >= 0 ? 'pos' : 'neg'],
-        ['Kedudukan', `${st.rank} / ${st.total} (Persentil ${st.percentile}%)`]
-      ],
-      note: bar ? 'Garis menegak pada bar menunjukkan purata PPD.' : null
-    };
     const dcls = d >= 0 ? 'up' : 'down';
     const meter = bar
-      ? `<div class="cmp"><div class="fill" style="width:${Math.max(0,Math.min(100,v))}%;background:${d>=0?'linear-gradient(90deg,#22c55e,#16a34a)':'linear-gradient(90deg,#fbbf24,#f08a00)'}"></div>${isNum(st.avg)?`<div class="avg" style="left:calc(${Math.max(0,Math.min(100,st.avg))}% - 1px)"></div>`:''}</div>`
+      ? `<div class="cmp" title="Garis hitam ialah purata PPD"><div class="fill" style="width:${Math.max(0,Math.min(100,v))}%;background:${d>=0?'linear-gradient(90deg,#22c55e,#16a34a)':'linear-gradient(90deg,#fbbf24,#f08a00)'}"></div>${isNum(st.avg)?`<div class="avg" style="left:calc(${Math.max(0,Math.min(100,st.avg))}% - 1px)"></div>`:''}</div>`
       : `<span class="${v>=0?'up':'down'}">${v>=0?'▲':'▼'} ${Math.abs(v).toFixed(2)}%</span>`;
-    return `<tr tabindex="0" data-tip="${esc(tipId)}"><td>${name}</td><td>${fmt(v)}${unit}</td><td>${fmt(st.avg)}${unit}</td><td class="${dcls}">${d>=0?'+':'−'}${Math.abs(d).toFixed(2)}</td><td>${st.rank}<span class="dash"> / ${st.total}</span></td><td>${meter}</td></tr>`;
+    return `<tr><td>${name}</td><td>${fmt(v)}${k==='peningkatan'?'%':''}</td><td>${fmt(st.avg)}${k==='peningkatan'?'%':''}</td><td class="${dcls}">${d>=0?'+':'−'}${Math.abs(d).toFixed(2)}</td><td>${st.rank}<span class="dash"> / ${st.total}</span></td><td>${meter}</td></tr>`;
   }).join('');
   const cardTable = `
   <section class="card" id="card-butiran">
-    <div class="card-head">
-      <h2>Butiran Skor Sekolah</h2>
-      <span class="tip-hint">Arahkan kursor pada baris</span>
-    </div>
+    <h2>Butiran Skor Sekolah</h2>
     <div class="tbl-scroll"><table>
       <thead><tr><th scope="col">Komponen</th><th scope="col">Skor Sekolah</th><th scope="col">Purata PPD</th><th scope="col">Beza</th><th scope="col">Kedudukan</th><th scope="col">Berbanding PPD</th></tr></thead>
       <tbody>${rows}</tbody>
@@ -804,37 +477,16 @@ function render(data){
   let cardPct = '';
   if(isNum(sk.rank)){
     const ties = sk.total - 1 - sk.above - sk.below;
-    const pSegs = [
-      {value:sk.below, color:'#22c55e', name:'Di bawah anda', syncKey:'below', tipId:'pct-below', aria:`Di bawah anda: ${sk.below} sekolah`},
-      {value:ties+1, color:'#a78bfa', name:ties>0?'Sekolah anda + skor sama':'Sekolah anda', syncKey:'mine', tipId:'pct-mine', aria:`Sekolah anda: ${ties+1} sekolah`},
-      {value:sk.above, color:'#dfe6f5', dark:true, name:'Di atas anda', syncKey:'above', tipId:'pct-above', aria:`Di atas anda: ${sk.above} sekolah`}
-    ];
-    tipRegistry['pct-below'] = {
-      title:'Sekolah Di Bawah Anda', color:'#22c55e',
-      rows:[['Bilangan Sekolah', `${sk.below} daripada ${sk.total}`, 'accent'], ['Peratusan PPD', `${((sk.below/sk.total)*100).toFixed(1)}%`]],
-      note:'Sekolah dengan skor SKPM Kualiti@Sekolah lebih rendah daripada sekolah anda.'
-    };
-    tipRegistry['pct-mine'] = {
-      title:ties>0 ? 'Sekolah Anda & Skor Sama' : 'Kedudukan Sekolah Anda', color:'#a78bfa',
-      rows:[['Skor SKPM Sekolah', fmt(s.skpm), 'accent'], ['Kedudukan', `#${sk.rank} / ${sk.total}`], ['Persentil', `${sk.percentile}%`]]
-    };
-    tipRegistry['pct-above'] = {
-      title:'Sekolah Di Atas Anda', color:'#94a3b8',
-      rows:[['Bilangan Sekolah', `${sk.above} daripada ${sk.total}`, 'accent'], ['Peratusan PPD', `${((sk.above/sk.total)*100).toFixed(1)}%`]],
-      note:'Sekolah dengan skor SKPM Kualiti@Sekolah lebih tinggi daripada sekolah anda.'
-    };
     cardPct = `
     <section class="card">
-      <div class="card-head">
-        <div><h2>Kedudukan Peratusan</h2><p class="note">Berdasarkan SKPM Kualiti@Sekolah</p></div>
-        <span class="tip-hint">Arahkan kursor</span>
-      </div>
-      <div class="donut-wrap" data-sync-group="pct">
-        ${donut(pSegs,{size:150,thick:26,group:'pct',big:sk.percentile+'%',bigSize:26,small:'PERATUSAN',aria:'Kedudukan peratusan sekolah dalam PPD'})}
+      <h2>Kedudukan Peratusan</h2>
+      <p class="note">Berdasarkan SKPM Kualiti@Sekolah</p>
+      <div class="donut-wrap">
+        ${donut([{value:sk.below,color:'#22c55e'},{value:ties+1,color:'#a78bfa'},{value:sk.above,color:'#dfe6f5',dark:true}],{size:150,thick:26,big:sk.percentile+'%',bigSize:26,small:'PERATUSAN',aria:'Kedudukan peratusan sekolah dalam PPD'})}
         <ul class="legend">
-          <li tabindex="0" data-tip="pct-below" data-sync="pct:below"><i style="background:#22c55e"></i>Di bawah anda <em>${sk.below}</em></li>
-          <li tabindex="0" class="mine" data-tip="pct-mine" data-sync="pct:mine"><i style="background:#a78bfa"></i>Sekolah anda${ties>0?' + skor sama':''} <em>${ties+1}</em></li>
-          <li tabindex="0" data-tip="pct-above" data-sync="pct:above"><i style="background:#dfe6f5"></i>Di atas anda <em>${sk.above}</em></li>
+          <li><i style="background:#22c55e"></i>Di bawah anda <em>${sk.below}</em></li>
+          <li class="mine"><i style="background:#a78bfa"></i>Sekolah anda${ties>0?' + skor sama':''} <em>${ties+1}</em></li>
+          <li><i style="background:#dfe6f5"></i>Di atas anda <em>${sk.above}</em></li>
         </ul>
       </div>
     </section>`;
@@ -853,140 +505,42 @@ function render(data){
     <div><b>${msg[0]}</b><p>${msg[1]}</p><div class="stars" aria-hidden="true">${star.repeat(5)}</div></div>
   </div>`;
 
-  /* kandungan khusus mengikut tab */
-  let bodyContent = '';
-  if(activeTab === 'komponen'){
-    const validComps = comps.filter(c => isNum(c.value)).map(c => ({...c, diff: diff(c.k)}));
-    const highest = validComps.slice().sort((a,b) => b.value - a.value)[0];
-    const bestGap = validComps.filter(c => isNum(c.diff)).sort((a,b) => b.diff - a.diff)[0];
-    const lowestGap = validComps.filter(c => isNum(c.diff)).sort((a,b) => a.diff - b.diff)[0];
-    bodyContent = `
-      <div class="insight-grid">
-        <div class="insight"><div class="i-lbl">Skor Komponen Tertinggi</div><div class="i-val">${highest ? fmt(highest.value) : '–'}</div><div class="i-sub">${highest ? esc(highest.fullName) : 'Tiada data'}</div></div>
-        <div class="insight"><div class="i-lbl">Jurang Terbaik vs Purata PPD</div><div class="i-val ${bestGap && bestGap.diff>=0 ? 'up':'down'}">${bestGap ? `${bestGap.diff>=0?'+':'−'}${Math.abs(bestGap.diff).toFixed(2)}` : '–'}</div><div class="i-sub">${bestGap ? esc(bestGap.fullName) : 'Tiada data'}</div></div>
-        <div class="insight"><div class="i-lbl">Ruang Fokus Utama</div><div class="i-val ${lowestGap && lowestGap.diff>=0 ? 'up':'down'}">${lowestGap ? `${lowestGap.diff>=0?'+':'−'}${Math.abs(lowestGap.diff).toFixed(2)}` : '–'}</div><div class="i-sub">${lowestGap ? esc(lowestGap.fullName) : 'Tiada data'}</div></div>
-      </div>
-      <div class="grid row-one">${cardKomp(true)}</div>
-      <div class="grid row-one">${cardTable}</div>
-    `;
-  } else if(activeTab === 'kedudukan'){
-    bodyContent = `
-      <div class="grid row-half">
-        ${cardRank(false)}
-        <div class="side-stack">
-          ${cardPct}
-          <section class="card">
-            <h2>Perkembangan Kemenjadian Murid</h2>
-            <p class="note">Perbandingan sebelum dan kini bagi sekolah anda</p>
-            <div class="insight-grid" style="margin-top:12px">
-              <div class="insight"><div class="i-lbl">Sebelum</div><div class="i-val">${fmt(s.kmPrev)}</div><div class="i-sub">Purata PPD: ${fmt(S.kmPrev.avg)}</div></div>
-              <div class="insight"><div class="i-lbl">Kini</div><div class="i-val">${fmt(s.kmNow)}</div><div class="i-sub">Purata PPD: ${fmt(S.kmNow.avg)}</div></div>
-              <div class="insight"><div class="i-lbl">Peningkatan</div><div class="i-val ${isNum(s.peningkatan) && s.peningkatan>=0?'up':'down'}">${isNum(s.peningkatan)?`${s.peningkatan>=0?'+':''}${s.peningkatan.toFixed(2)}%`:'–'}</div><div class="i-sub">Kedudukan: ${rankText('peningkatan')}</div></div>
-            </div>
-          </section>
-        </div>
-      </div>
-    `;
-  } else if(activeTab === 'taraf'){
-    const tierRows = tSegs.map(seg => `
-      <div class="tier-item ${seg.name===s.taraf?'mine':''}" tabindex="0" data-tip="${esc(seg.tipId)}">
-        <span class="t-dot" style="background:${seg.color}"></span>
-        <span class="t-name">${esc(seg.label)}</span>
-        <div class="t-bar"><i style="width:${seg.pct}%;background:${seg.color}"></i></div>
-        <span class="t-cnt">${seg.value} sekolah (${seg.pct}%)</span>
-      </div>
-    `).join('');
-    bodyContent = `
-      <section class="kpis cols-3" aria-label="Ringkasan taraf sekolah">
-        <div class="kpi k-teal" tabindex="0" data-tip="kpi-taraf"><div class="badge">${icon('trophy','#0e7fa8')}</div><div class="txt"><div class="lbl">Taraf 2025</div><div class="val sm">${esc(s.taraf || '–')}</div><div class="sub">Taraf rasmi sekolah</div></div></div>
-        <div class="kpi k-blue"><div class="badge">${icon('award','#2b4eea')}</div><div class="txt"><div class="lbl">Taraf Ditetapkan Sekolah</div><div class="val sm">${esc(s.tarafSekolah || '–')}</div><div class="sub">Penetapan kendiri sekolah</div></div></div>
-        <div class="kpi k-purple"><div class="badge">${icon('target','#6d28d9')}</div><div class="txt"><div class="lbl">Pengesahan Cemerlang</div><div class="val sm">${s.pengesahan === 'YA' ? 'YA' : s.pengesahan === 'TIDAK' ? 'TIDAK' : 'TIADA'}</div><div class="sub">Permohonan pengesahan taraf cemerlang</div></div></div>
-      </section>
-      <div class="grid row-half">
-        ${cardTaraf(true)}
-        <section class="card">
-          <div class="card-head">
-            <div><h2>Pecahan Semua Taraf PPD</h2><p class="note">Peratusan daripada ${D.totalSchools} buah sekolah di PPD Tuaran</p></div>
-            <span class="tip-hint">Arahkan kursor</span>
-          </div>
-          <div class="tier-list">${tierRows}</div>
-        </section>
-      </div>
-    `;
-  } else if(activeTab === 'butiran'){
-    bodyContent = `
-      <div class="grid row-one">${cardTable}</div>
-      <div class="grid row-half">${cardRank(false)}<div class="side-stack">${cardPct}${cheer}</div></div>
-    `;
-  } else {
-    bodyContent = `
-      ${kpis}
-      <div class="grid row2">${cardTaraf(false)}${cardKomp(false)}${cardRank(false)}</div>
-      <div class="grid row3">${cardTable}<div class="side-stack">${cardPct}${cheer}</div></div>
-    `;
-  }
-
-  const [tabTitle, tabSub] = TAB_META[activeTab] || TAB_META.overview;
-  const backBtn = activeTab !== 'overview' ? `<button type="button" class="back-chip" id="backOverviewBtn">← Gambaran Keseluruhan</button>` : '';
-
   $('#dash').innerHTML = `
     <header class="topbar">
       <div class="title">
-        <h1>${esc(tabTitle)} <small>${esc(tabSub)}</small></h1>
+        <h1>Gambaran Keseluruhan <small>Prestasi sekolah sepintas lalu</small></h1>
         <div class="school-line">
           <span class="name">${esc(s.nama)}</span>
           <span class="chip">${esc(s.kod)}</span>
           <span class="chip">${esc(s.jenis)}</span>
           <span class="chip">${esc((s.peringkat||'').charAt(0) + (s.peringkat||'').slice(1).toLowerCase())}</span>
-          ${backBtn}
         </div>
       </div>
       <div class="top-actions">
         <div class="pill"><span>Sesi</span><b>Taraf 2025</b></div>
         <div class="pill"><span>Kod sekolah</span><b>${esc(s.kod)}</b></div>
         <button class="print-btn" id="printBtn" type="button" aria-label="Cetak laporan">${icon('printer','#fff')}</button>
-        <button class="theme-toggle" id="themeBtn" type="button" data-tip="theme-toggle" aria-label="Turn on dark mode" aria-pressed="false">
-          <span class="tm-slot tm-sun" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
-          </span>
-          <span class="tm-slot tm-moon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-          </span>
-        </button>
       </div>
     </header>
-    ${bodyContent}
+    ${kpis}
+    <div class="grid row2">${cardTaraf}${cardKomp}${cardRank}</div>
+    <div class="grid row3">${cardTable}<div class="side-stack">${cardPct}${cheer}</div></div>
     <p class="foot">Data: Taraf 2025 • Sumber: Pejabat Pendidikan Daerah Tuaran • Purata PPD dikira daripada ${D.totalSchools} sekolah</p>
   `;
-
-  syncThemeButton();
   $('#printBtn').addEventListener('click', () => window.print());
-  $('#themeBtn').addEventListener('click', e => {
-    applyTheme(!isDark());
-    showTip('theme-toggle', e.clientX || (e.currentTarget.getBoundingClientRect().left + 30), e.clientY || (e.currentTarget.getBoundingClientRect().bottom + 4));
-  });
-  if($('#backOverviewBtn')){
-    $('#backOverviewBtn').addEventListener('click', () => switchTab('overview'));
-  }
-  bindInteractiveTips();
   document.title = `${s.nama} | Dashboard Prestasi Sekolah PPD Tuaran`;
-}
-
-function switchTab(tab){
-  activeTab = tab || 'overview';
-  $$('.nav-link').forEach(x => x.classList.toggle('active', x.dataset.tab === activeTab));
-  hideTip();
-  clearActiveStates();
-  if(currentData){
-    render(currentData);
-    window.scrollTo({top:0});
-  }
 }
 
 /* ---------- navigasi ---------- */
 function bindNav(){
   $$('.nav-link').forEach(b => b.addEventListener('click', () => {
-    switchTab(b.dataset.tab);
+    const id = b.dataset.target;
+    $$('.nav-link').forEach(x => x.classList.toggle('active', x === b));
+    if(id === 'top'){ window.scrollTo({top:0}); return; }
+    const el = document.getElementById(id);
+    if(!el) return;
+    el.scrollIntoView({block:'center'});
+    el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
   }));
   $('#logoutBtn').addEventListener('click', logout);
 }
@@ -1002,8 +556,6 @@ async function load(kod, remember){
   try { body = await res.json(); } catch(e) {}
   if(!res.ok) throw new Error(body.error || 'Tidak dapat mendapatkan data. Cuba lagi sebentar.');
   if(remember) sessionStorage.setItem(STORE_KEY, kod);
-  activeTab = 'overview';
-  $$('.nav-link').forEach(x => x.classList.toggle('active', x.dataset.tab === 'overview'));
   render(body);
   $('#login').classList.add('hidden');
   $('#app').classList.remove('hidden');
@@ -1011,10 +563,6 @@ async function load(kod, remember){
 }
 
 function logout(){
-  hideTip();
-  clearActiveStates();
-  currentData = null;
-  activeTab = 'overview';
   sessionStorage.removeItem(STORE_KEY);
   $('#app').classList.add('hidden');
   $('#login').classList.remove('hidden');
@@ -1028,16 +576,12 @@ form.addEventListener('submit', async e => {
   e.preventDefault();
   const kod = inp.value.trim().toUpperCase().replace(/\s+/g,'');
   err.textContent = ''; inp.removeAttribute('aria-invalid');
-  if(!kod){ err.textContent = 'Masukkan kod institusi sekolah anda.'; inp.setAttribute('aria-invalid','true'); inp.focus(); return; }
+  if(!kod){ err.textContent = 'Masukkan kod sekolah anda.'; inp.setAttribute('aria-invalid','true'); inp.focus(); return; }
   btn.disabled = true; btn.textContent = 'Menyemak kod…';
   try { await load(kod, true); }
   catch(ex){ err.textContent = ex.message; inp.setAttribute('aria-invalid','true'); inp.focus(); inp.select(); }
-  finally { btn.disabled = false; btn.textContent = BTN_LABEL; }
+  finally { btn.disabled = false; btn.textContent = 'Lihat dashboard'; }
 });
-
-try {
-  if(localStorage.getItem(THEME_KEY) === 'dark') document.body.classList.add('dark');
-} catch(e) {}
 
 bindNav();
 const saved = sessionStorage.getItem(STORE_KEY);
