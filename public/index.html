@@ -141,7 +141,7 @@ html[data-theme="dark"] .theme-toggle .moon{background:linear-gradient(135deg,#6
 /* carta */
 [data-tip]{cursor:pointer}
 .chart-scroll{overflow-x:auto;margin-top:8px}
-.chart-scroll svg{min-width:520px;width:100%;height:auto}
+.chart-scroll svg{min-width:480px;width:100%;max-width:760px;height:auto;margin:0 auto}
 .g-line{stroke:var(--grid);stroke-width:1}
 .g-ax{fill:var(--axis)} .g-lab{fill:var(--lab)} .g-val{fill:var(--ink)} .avgbar{fill:var(--avgbar)}
 svg .hit{fill:transparent;transition:fill .12s}
@@ -151,11 +151,6 @@ svg circle[data-tip]:hover,svg circle[data-tip]:focus{r:8;outline:none}
 .legend-inline{display:flex;gap:16px;margin-top:6px;font-size:12px;font-weight:600;color:var(--muted);justify-content:center}
 .legend-inline span{display:flex;align-items:center;gap:6px}
 .legend-inline i{width:11px;height:11px;border-radius:3px}
-.mchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.mchip{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 13px;border-radius:99px;border:1.5px solid var(--line);background:transparent;color:var(--muted);font-size:12.5px;font-weight:700;cursor:pointer;transition:all .15s}
-.mchip i{width:10px;height:10px;border-radius:50%;background:var(--c);opacity:.45}
-.mchip.on{border-color:var(--c);color:var(--ink);background:var(--soft)}
-.mchip.on i{opacity:1}
 
 /* garis masa taraf */
 .timeline{display:flex;align-items:stretch;gap:0;margin-top:16px;flex-wrap:wrap}
@@ -194,7 +189,6 @@ tbody td.cur{background:var(--soft)}
 tbody tr:last-child td{border-bottom:0}
 .dash{color:var(--muted);font-weight:500}
 .tpill{display:inline-block;padding:4px 10px;border-radius:99px;color:#fff;font-size:11.5px;font-weight:800}
-.spark{margin:0 auto}
 
 /* sorotan & cheer */
 .hl{border-radius:16px;padding:16px;display:flex;gap:14px;align-items:flex-start}
@@ -222,9 +216,10 @@ tbody tr:last-child td{border-bottom:0}
 
 /* dialog cetak */
 .modal{position:fixed;inset:0;z-index:70;background:rgba(6,11,34,.62);backdrop-filter:blur(3px);display:grid;place-items:center;padding:18px}
-.dlg{width:100%;max-width:440px;background:var(--card);color:var(--ink);border-radius:22px;padding:24px 24px 20px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.dlg{width:100%;max-width:1020px;max-height:92vh;background:var(--card);color:var(--ink);border-radius:22px;padding:24px;box-shadow:0 30px 80px rgba(0,0,0,.5);display:grid;grid-template-columns:320px 1fr;gap:24px}
+.dlg-left{display:flex;flex-direction:column;min-width:0}
 .dlg h3{font-size:19px;font-weight:800}
-.dlg > p{margin-top:6px;font-size:13px;color:var(--muted);line-height:1.5}
+.dlg-left > p{margin-top:6px;font-size:13px;color:var(--muted);line-height:1.5}
 .opts{margin-top:16px;display:flex;flex-direction:column;gap:8px}
 .opt{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;cursor:pointer;font-size:14px;font-weight:700;transition:border-color .12s,background .12s}
 .opt:hover{background:var(--hover)}
@@ -232,11 +227,30 @@ tbody tr:last-child td{border-bottom:0}
 .opt:has(input:checked){border-color:var(--blue);background:var(--soft)}
 .opt.all{background:var(--soft);margin-bottom:4px}
 .opt small{margin-left:auto;font-size:11px;font-weight:600;color:var(--muted)}
-.dlg-act{margin-top:20px;display:flex;gap:10px;justify-content:flex-end}
+.dlg-act{margin-top:auto;padding-top:20px;display:flex;gap:10px;justify-content:flex-end}
 .btn-ghost,.btn-fill{height:44px;border-radius:12px;padding:0 20px;font-size:14px;font-weight:700;cursor:pointer;border:0}
 .btn-ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
 .btn-fill{background:linear-gradient(135deg,#2f6bff,#6a4dff);color:#fff;box-shadow:0 8px 20px rgba(47,107,255,.3)}
 .btn-fill:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.dlg-right{display:flex;flex-direction:column;min-width:0}
+.pv-title{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:800;letter-spacing:.03em;text-transform:uppercase}
+.pv-title span{font-size:12px;font-weight:600;color:var(--muted);text-transform:none;letter-spacing:0}
+.pv-pane{margin-top:10px;height:min(66vh,620px);overflow:auto;border-radius:14px;background:var(--track);padding:14px}
+.pv-empty{height:100%;display:grid;place-items:center;text-align:center;color:var(--muted);font-size:13.5px;padding:20px}
+.pv-cap{font-size:11.5px;font-weight:700;color:var(--muted);margin:0 auto 6px;text-align:left}
+.pv-sheet{background:#fff;border-radius:6px;box-shadow:0 6px 20px rgba(0,0,0,.22);overflow:hidden;margin:0 auto 16px}
+.pv-inner{--card:#fff;--ink:#14214b;--muted:#6b7794;--line:#e6ebf6;--track:#e8edf8;--soft:#f7f9ff;--hover:#f5f8ff;--grid:#e8edf8;--axis:#8a95b3;--lab:#43507a;--avgbar:#cbd5ea;--thead:#0b1538;--accent-ink:#182a78;--chip-bg:#fff;--soft-chip-bg:#eaf0ff;--soft-chip-ink:#2f6bff;--cheer:linear-gradient(135deg,#eaf1ff,#f4ecff);--shadow:none;
+  background:#fff;color:var(--ink);padding:18px;transform-origin:top left;pointer-events:none}
+.pv-inner .view{display:block!important;margin:0}
+.pv-inner .print-head{display:block;margin-bottom:14px;padding-bottom:10px;border-bottom:2px solid #14214b}
+.pv-inner .print-head small{display:block;font-size:11px;font-weight:700;color:#6b7794;letter-spacing:.03em;text-transform:uppercase}
+.pv-inner .print-head h2{font-size:21px;font-weight:800;margin-top:3px}
+.pv-inner .print-head p{font-size:12.5px;color:#43507a;margin-top:2px}
+.pv-inner .kpis{grid-template-columns:repeat(5,1fr)!important}
+.pv-inner .g-ov{grid-template-columns:1.5fr 1fr!important}
+.pv-inner .g-half{grid-template-columns:1fr 1fr!important}
+.pv-inner .hint-chip{display:none}
+.pv-inner .card,.pv-inner .kpi,.pv-inner .cheer{box-shadow:none;border:1px solid #e6ebf6}
 
 /* ---------- RESPONSIVE ---------- */
 @media (max-width:1320px){
@@ -256,6 +270,8 @@ tbody tr:last-child td{border-bottom:0}
   .nav button.logout{background:rgba(229,72,77,.1)}
   .main{border-radius:24px 24px 0 0;padding:20px 16px 18px}
   .tl-link{width:100%;flex-direction:row;padding:6px 0}
+  .dlg{grid-template-columns:1fr;overflow:auto}
+  .pv-pane{height:300px}
 }
 @media (max-width:640px){
   .kpis{grid-template-columns:repeat(2,1fr)}
@@ -278,7 +294,7 @@ tbody tr:last-child td{border-bottom:0}
   }
   body{background:#fff}
   .app{display:block;background:#fff}
-  .sidebar,.topbar,.modal,#tip,.hint-chip,.mchips,.login{display:none!important}
+  .sidebar,.topbar,.modal,#tip,.hint-chip,.login{display:none!important}
   .main{border-radius:0;padding:0;background:#fff}
   .view{display:none!important;margin-top:0}
   body:not(.print-mode) .view.active{display:block!important}
@@ -364,12 +380,18 @@ tbody tr:last-child td{border-bottom:0}
 <!-- ============ DIALOG CETAK ============ -->
 <div class="modal hidden" id="printModal">
   <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="pmTitle">
-    <h3 id="pmTitle">Cetak laporan</h3>
-    <p>Pilih bahagian yang ingin dicetak. Bahagian berasaskan tahun akan dicetak untuk <b id="pmYear">2025</b>.</p>
-    <div class="opts" id="pmOpts"></div>
-    <div class="dlg-act">
-      <button type="button" class="btn-ghost" id="pmCancel">Batal</button>
-      <button type="button" class="btn-fill" id="pmGo">Cetak</button>
+    <div class="dlg-left">
+      <h3 id="pmTitle">Cetak laporan</h3>
+      <p>Pilih bahagian yang ingin dicetak. Pratonton ditunjukkan di sebelah. Bahagian berasaskan tahun dicetak untuk <b id="pmYear">2025</b>.</p>
+      <div class="opts" id="pmOpts"></div>
+      <div class="dlg-act">
+        <button type="button" class="btn-ghost" id="pmCancel">Batal</button>
+        <button type="button" class="btn-fill" id="pmGo">Cetak</button>
+      </div>
+    </div>
+    <div class="dlg-right">
+      <div class="pv-title">Pratonton <span id="pvCount"></span></div>
+      <div class="pv-pane" id="pvPane"></div>
     </div>
   </div>
 </div>
@@ -413,7 +435,7 @@ const VIEWS = {
   butiran:['Butiran Skor','Skor terperinci dan kedudukan dalam PPD']
 };
 
-const state = {data:null, year:'2025', view:'overview', cmpSel:new Set(['std5','km','kekuatan','pengurusanKami'])};
+const state = {data:null, year:'2025', view:'overview'};
 
 /* ---------- ikon ---------- */
 const ICON = {
@@ -467,52 +489,34 @@ function barChart(items){
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Carta bar skor sekolah berbanding purata PPD"><defs>${defs}</defs>${g}</svg>`;
 }
 
-function lineChart(metrics){
-  const W = 720, H = 340, L = 48, R = 30, T = 26, B = 46;
-  const series = metrics.map(m => ({m, pts: YEARS.map(y => { const v = dv(y, m.k); return isNum(v) ? v : null; })}));
-  const all = series.flatMap(s => s.pts).filter(isNum);
-  if(!all.length) return '<div class="empty">Pilih sekurang-kurangnya satu komponen untuk dipaparkan.</div>';
-  let lo = Math.max(0, Math.floor((Math.min(...all)-5)/10)*10), hi = Math.min(100, Math.ceil((Math.max(...all)+5)/10)*10);
-  if(hi-lo < 20){ hi = Math.min(100, lo+20); if(hi-lo < 20) lo = Math.max(0, hi-20); }
-  const step = (hi-lo) > 50 ? 20 : 10;
-  const pw = W-L-R, ph = H-T-B, inset = 80;
-  const x = i => L + inset + (pw-2*inset)*i/(YEARS.length-1);
-  const y = v => T + ph - ((v-lo)/(hi-lo))*ph;
-  let g = '';
-  for(let t=lo; t<=hi; t+=step){
+function yearChart(){
+  const YC = {'2023':['#9fb1dd','#c3d0ee'], '2024':['#5b8cff','#8fb0ff'], '2025':['#1fa85a','#4ade80']};
+  const W = 720, H = 320, L = 40, R = 10, T = 22, B = 58;
+  const pw = W-L-R, ph = H-T-B, n = METRICS.length, slot = pw/n;
+  const y = v => T + ph - (v/100)*ph;
+  let g = '', defs = '';
+  YEARS.forEach(yy => { defs += `<linearGradient id="yg${yy}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${YC[yy][1]}"/><stop offset="1" stop-color="${YC[yy][0]}"/></linearGradient>`; });
+  for(let t=0; t<=100; t+=20){
     g += `<line class="g-line" x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}"/><text class="g-ax" x="${L-8}" y="${y(t)}" text-anchor="end" dominant-baseline="central" font-size="10.5" font-weight="600">${t}</text>`;
   }
-  YEARS.forEach((yy,i) => { g += `<text class="g-lab" x="${x(i)}" y="${H-B+26}" text-anchor="middle" font-size="13" font-weight="800">${yy}</text>`; });
-  series.forEach(s => {
-    const col = s.m.color; let seg = []; const segs = [];
-    s.pts.forEach((v,i) => { if(isNum(v)) seg.push([x(i), y(v)]); else { if(seg.length) segs.push(seg); seg = []; } });
-    if(seg.length) segs.push(seg);
-    segs.forEach(sg => { if(sg.length > 1) g += `<polyline fill="none" stroke="${col}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${sg.map(p => p.join(',')).join(' ')}"/>`; });
-  });
-  series.forEach(s => {
-    s.pts.forEach((v,i) => {
-      if(!isNum(v)) return;
-      const yy = YEARS[i], st = sv(yy, s.m.k);
-      let prev = null; for(let j=i-1; j>=0; j--){ if(isNum(s.pts[j])){ prev = s.pts[j]; break; } }
-      const tip = [`${s.m.name} • ${yy}`, `Skor: ${fmt(v)}`,
-        isNum(prev) ? `Perubahan: ${v-prev>=0?'+':'−'}${Math.abs(v-prev).toFixed(2)} daripada tahun sebelumnya` : '',
-        st && isNum(st.avg) ? `Purata PPD ${yy}: ${fmt(st.avg)}` : '',
-        st && isNum(st.rank) ? `Kedudukan ${st.rank} daripada ${st.total} sekolah` : ''].filter(Boolean).join('|');
-      g += `<circle cx="${x(i)}" cy="${y(v)}" r="5.5" fill="${s.m.color}" stroke="var(--card)" stroke-width="2.5" tabindex="0" data-tip="${esc(tip)}"/>`;
-      if(series.length <= 3) g += `<text class="g-val" x="${x(i)}" y="${y(v)-13}" text-anchor="middle" font-size="11" font-weight="800" pointer-events="none">${v.toFixed(1)}</text>`;
+  METRICS.forEach((m,i) => {
+    const cx = L + slot*i + slot/2, bw = 21, gp = 3, tot = YEARS.length*bw + (YEARS.length-1)*gp, x0 = cx - tot/2;
+    YEARS.forEach((yy,j) => {
+      const v = dv(yy, m.k), bx = x0 + j*(bw+gp);
+      if(isNum(v)){
+        const h = Math.max(ph*v/100, 2);
+        g += `<rect x="${bx}" y="${T+ph-h}" width="${bw}" height="${h}" rx="4" fill="url(#yg${yy})"/><text class="g-val" x="${bx+bw/2}" y="${T+ph-h-5}" text-anchor="middle" font-size="9.5" font-weight="800">${v.toFixed(1)}</text>`;
+      } else {
+        g += `<text class="g-ax" x="${bx+bw/2}" y="${T+ph-6}" text-anchor="middle" font-size="9.5" font-weight="700">–</text>`;
+      }
     });
+    const av = YEARS.filter(yy => isNum(dv(yy, m.k)));
+    const d = av.length > 1 ? dv(av[av.length-1], m.k) - dv(av[0], m.k) : null;
+    const tip = [m.name, ...YEARS.map(yy => `${yy}: ${isNum(dv(yy,m.k)) ? fmt(dv(yy,m.k)) : 'tiada data'}`), isNum(d) ? `Perubahan ${av[0]} ke ${av[av.length-1]}: ${sgn(d)} mata` : ''].filter(Boolean).join('|');
+    g += `<rect class="hit" x="${L+slot*i+2}" y="${T-14}" width="${slot-4}" height="${ph+14}" rx="8" tabindex="0" data-tip="${esc(tip)}"/>`;
+    m.short.forEach((ln,k) => { g += `<text class="g-lab" x="${cx}" y="${T+ph+20+k*14}" text-anchor="middle" font-size="11" font-weight="600">${esc(ln)}</text>`; });
   });
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Carta garis perbandingan skor 2023 hingga 2025">${g}</svg>`;
-}
-
-function spark(vals, tip){
-  const pts = vals.map((v,i) => [i,v]).filter(p => isNum(p[1]));
-  if(pts.length < 2) return '<span class="dash">–</span>';
-  const w = 96, h = 30, p = 4;
-  const mn = Math.min(...pts.map(q => q[1])), mx = Math.max(...pts.map(q => q[1])), rng = mx-mn;
-  const xy = pts.map(([i,v]) => [p + (w-2*p)*i/(vals.length-1), rng ? h-p-(h-2*p)*(v-mn)/rng : h/2]);
-  const up = pts[pts.length-1][1] >= pts[0][1], col = up ? '#22c55e' : '#ef4444', last = xy[xy.length-1];
-  return `<svg class="spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" data-tip="${esc(tip)}"><polyline fill="none" stroke="${col}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="${xy.map(q => q.join(',')).join(' ')}"/><circle cx="${last[0]}" cy="${last[1]}" r="3" fill="${col}"/></svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Carta bar skor mengikut tahun 2023, 2024 dan 2025"><defs>${defs}</defs>${g}</svg>`;
 }
 
 /* ---------- penolong ---------- */
@@ -615,48 +619,53 @@ function viewKomponen(){
 }
 
 /* ---------- paparan: perbandingan ---------- */
-function chipsHTML(){
-  return METRICS.map(m => `<button type="button" class="mchip ${state.cmpSel.has(m.k)?'on':''}" data-metric="${m.k}" aria-pressed="${state.cmpSel.has(m.k)}" style="--c:${m.color}"><i></i>${esc(m.short.join(' '))}</button>`).join('');
-}
-function chartHTML(){ return `<div class="chart-scroll">${lineChart(METRICS.filter(m => state.cmpSel.has(m.k)))}</div>`; }
-
 function viewBanding(){
   const ys = availYears();
   const rowKeys = ['std5','km','peningkatan','skpk','pengurusan','pencerapan','kekuatan','pengurusanKami'];
   const body = rowKeys.map(k => {
     const m = MET[k], u = m.unit || '';
-    const vals = YEARS.map(yy => dv(yy, k));
     const cells = YEARS.map(yy => {
       const v = dv(yy, k), st = sv(yy, k), cur = yy === state.year ? ' cur' : '';
       if(!isNum(v)) return `<td class="dash${cur}">–</td>`;
       const tip = [`${m.name} • ${yy}`, `Sekolah anda: ${fmt(v)}${u}`, isNum(st.avg) ? `Purata PPD: ${fmt(st.avg)}${u}` : '', isNum(st.rank) ? `Kedudukan ${st.rank} daripada ${st.total} sekolah` : ''].filter(Boolean).join('|');
       return `<td class="${cur.trim()}" data-tip="${esc(tip)}">${fmt(v)}${u}</td>`;
     }).join('');
-    let chg = '<td class="dash">–</td>', trend = '<td><span class="dash">–</span></td>';
+    let chg = '<td class="dash">–</td>';
     if(k !== 'peningkatan'){
       const av = YEARS.filter(yy => isNum(dv(yy,k)));
       if(av.length > 1){
         const d = dv(av[av.length-1],k) - dv(av[0],k);
         chg = `<td class="${d>=0?'up':'down'}" data-tip="${esc(['Perubahan ' + av[0] + ' ke ' + av[av.length-1], sgn(d) + ' mata'].join('|'))}">${d>=0?'▲':'▼'} ${Math.abs(d).toFixed(2)}</td>`;
-        trend = `<td>${spark(vals, [m.name, ...YEARS.map(yy => `${yy}: ${fmt(dv(yy,k))}`)].join('|'))}</td>`;
       }
     }
-    return `<tr><td>${m.name}</td>${cells}${chg}${trend}</tr>`;
+    return `<tr><td>${m.name}</td>${cells}${chg}</tr>`;
   }).join('');
   const tarafCells = YEARS.map(yy => { const d = yr(yy) && yr(yy).data; return d ? `<td class="${yy===state.year?'cur':''}"><span class="tpill" style="background:${tarafColor(d.taraf)}">${esc(nice(d.taraf))}</span></td>` : '<td class="dash">–</td>'; }).join('');
   const tt = ys.length > 1 ? tarafTrend(yr(ys[0]).data.taraf, yr(ys[ys.length-1]).data.taraf) : null;
-  const tarafRow = `<tr><td>Taraf sekolah</td>${tarafCells}<td class="${tt==='up'?'up':tt==='down'?'down':'dash'}">${tt==='up'?'▲ Naik':tt==='down'?'▼ Turun':tt==='same'?'▬ Kekal':'–'}</td><td><span class="dash">–</span></td></tr>`;
+  const tarafRow = `<tr><td>Taraf sekolah</td>${tarafCells}<td class="${tt==='up'?'up':tt==='down'?'down':'dash'}">${tt==='up'?'▲ Naik':tt==='down'?'▼ Turun':tt==='same'?'▬ Kekal':'–'}</td></tr>`;
+
+  /* rumusan mudah */
+  const ch = METRICS.map(m => {
+    const av = YEARS.filter(yy => isNum(dv(yy,m.k)));
+    return av.length > 1 ? {m, d:dv(av[av.length-1],m.k)-dv(av[0],m.k), a:av[0], b:av[av.length-1]} : null;
+  }).filter(Boolean).sort((p,q) => q.d - p.d);
+  const up = ch[0], down = ch.length ? ch[ch.length-1] : null;
+  const hlUp = up && up.d > 0 ? `<div class="hl good"><div class="ic">▲</div><div><b>Paling banyak meningkat</b><strong>${esc(up.m.name)}</strong><p>Naik ${up.d.toFixed(2)} mata daripada ${up.a} kepada ${up.b}.</p></div></div>` : '';
+  const hlDown = down && down.d < 0
+    ? `<div class="hl warn"><div class="ic">▼</div><div><b>Menurun</b><strong>${esc(down.m.name)}</strong><p>Turun ${Math.abs(down.d).toFixed(2)} mata daripada ${down.a} kepada ${down.b}.</p></div></div>`
+    : `<div class="hl good"><div class="ic">✓</div><div><b>Menurun</b><strong>Tiada komponen yang menurun</strong><p>Semua komponen yang ada data meningkat atau kekal.</p></div></div>`;
 
   return `
   <section class="card">
-    <div class="card-h"><div><h2>Trend Skor 2023 - 2025</h2><p class="note">Pilih komponen untuk dipaparkan. Arahkan kursor pada titik untuk melihat skor, purata PPD dan kedudukan.</p></div><span class="hint-chip">Arahkan kursor</span></div>
-    <div class="mchips" id="mchips">${chipsHTML()}</div>
-    <div id="cmpChart">${chartHTML()}</div>
+    <div class="card-h"><div><h2>Skor Mengikut Tahun</h2><p class="note">Setiap kumpulan ialah satu komponen. Bar yang semakin tinggi dari kiri ke kanan bermakna skor meningkat.</p></div><span class="hint-chip">Arahkan kursor</span></div>
+    <div class="chart-scroll">${yearChart()}</div>
+    <div class="legend-inline"><span><i style="background:#9fb1dd"></i>2023</span><span><i style="background:#5b8cff"></i>2024</span><span><i style="background:#1fa85a"></i>2025</span></div>
   </section>
+  ${hlUp || hlDown ? `<div class="grid g-half">${hlUp}${hlDown}</div>` : ''}
   <section class="card" style="margin-top:14px">
     <div class="card-h"><div><h2>Perbandingan Tahunan</h2><p class="note">Lajur biru ialah tahun yang dipilih. Perubahan dikira daripada tahun pertama kepada tahun terakhir yang ada data.</p></div></div>
     <div class="tbl-scroll"><table>
-      <thead><tr><th scope="col">Komponen</th>${YEARS.map(yy => `<th scope="col" class="${yy===state.year?'cur':''}">${yy}</th>`).join('')}<th scope="col">Perubahan</th><th scope="col">Trend</th></tr></thead>
+      <thead><tr><th scope="col">Komponen</th>${YEARS.map(yy => `<th scope="col" class="${yy===state.year?'cur':''}">${yy}</th>`).join('')}<th scope="col">Perubahan</th></tr></thead>
       <tbody>${body}${tarafRow}</tbody>
     </table></div>
   </section>`;
@@ -772,13 +781,6 @@ document.addEventListener('keydown', e => { if(e.key === 'Escape'){ hideTip(); i
 document.addEventListener('click', e => {
   const th = e.target.closest('.theme-toggle');
   if(th){ setTheme(currentTheme() === 'dark' ? 'light' : 'dark'); if(tip.classList.contains('show')) showTip(th, mx, my); return; }
-  const chip = e.target.closest('.mchip');
-  if(chip){
-    const k = chip.dataset.metric;
-    state.cmpSel.has(k) ? state.cmpSel.delete(k) : state.cmpSel.add(k);
-    $('#mchips').innerHTML = chipsHTML(); $('#cmpChart').innerHTML = chartHTML(); hideTip();
-    return;
-  }
   const nav = e.target.closest('.nav-link');
   if(nav){ setView(nav.dataset.view); return; }
   if(e.target.closest('#printBtn')){ openPrint(); return; }
@@ -791,15 +793,30 @@ document.addEventListener('change', e => {
 /* ---------- cetak ---------- */
 const PRINT_LIST = [['overview','Gambaran Keseluruhan'],['komponen','Skor Komponen'],['banding','Perbandingan 2023 - 2025'],['butiran','Butiran Skor']];
 const pm = $('#printModal');
+const pickedViews = () => $$('#pmOpts input[data-v]').filter(b => b.checked).map(b => b.dataset.v);
+function renderPreview(){
+  const pane = $('#pvPane'), sel = pickedViews();
+  $('#pvCount').textContent = sel.length ? `${sel.length} halaman` : '';
+  if(!sel.length){ pane.innerHTML = '<div class="pv-empty">Pilih satu atau lebih bahagian di sebelah kiri untuk melihat pratonton di sini.</div>'; return; }
+  const W = 1000, sc = Math.min(1, (pane.clientWidth - 28) / W);
+  pane.innerHTML = sel.map((v,i) => {
+    const el = document.querySelector(`.view[data-view="${v}"]`);
+    const html = el.innerHTML.replace(/ data-tip="[^"]*"/g,'').replace(/ tabindex="0"/g,'')
+      .replace(/id="((?:bg|yg)[^"]*)"/g,'id="pv_$1"').replace(/url\(#((?:bg|yg)[^)]*)\)/g,'url(#pv_$1)');
+    return `<div class="pv-cap">Halaman ${i+1} • ${esc(VIEWS[v][0])}</div><div class="pv-sheet"><div class="pv-inner" style="width:${W}px;transform:scale(${sc})">${html}</div></div>`;
+  }).join('');
+  $$('.pv-sheet', pane).forEach(sh => { const inn = sh.firstElementChild; sh.style.width = Math.ceil(W*sc) + 'px'; sh.style.height = Math.ceil(inn.offsetHeight*sc) + 'px'; });
+}
 function syncAll(){
   const boxes = $$('#pmOpts input[data-v]'), n = boxes.filter(b => b.checked).length, all = $('#pmAll');
   all.checked = n === boxes.length; all.indeterminate = n > 0 && n < boxes.length;
   $('#pmGo').disabled = n === 0;
+  renderPreview();
 }
 function openPrint(){
   $('#pmYear').textContent = state.year;
   $('#pmOpts').innerHTML = `<label class="opt all"><input type="checkbox" id="pmAll"> Pilih semua</label>` +
-    PRINT_LIST.map(([v,name]) => `<label class="opt"><input type="checkbox" data-v="${v}" ${v===state.view?'checked':''}> ${name}${v===state.view?'<small>Tab semasa</small>':''}</label>`).join('');
+    PRINT_LIST.map(([v,name]) => `<label class="opt"><input type="checkbox" data-v="${v}" ${v===state.view?'checked':''}> ${name}${v===state.view?'<small>Semasa</small>':''}</label>`).join('');
   pm.classList.remove('hidden'); syncAll();
   $('#pmOpts input[data-v]:checked, #pmAll').focus();
 }
@@ -809,10 +826,11 @@ $('#pmOpts').addEventListener('change', e => {
   if(e.target.id === 'pmAll') $$('#pmOpts input[data-v]').forEach(b => b.checked = e.target.checked);
   syncAll();
 });
+window.addEventListener('resize', () => { if(!pm.classList.contains('hidden')) renderPreview(); });
 $('#pmCancel').addEventListener('click', closePrint);
 pm.addEventListener('click', e => { if(e.target === pm) closePrint(); });
 $('#pmGo').addEventListener('click', () => {
-  const sel = $$('#pmOpts input[data-v]').filter(b => b.checked).map(b => b.dataset.v);
+  const sel = pickedViews();
   if(!sel.length) return;
   document.body.classList.add('print-mode');
   $$('.view').forEach(v => v.classList.toggle('print-on', sel.includes(v.dataset.view)));
