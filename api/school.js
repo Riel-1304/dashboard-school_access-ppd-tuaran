@@ -1,39 +1,39 @@
 // Vercel serverless function: GET/POST /api/school
-// Menerima kod sekolah, dan hanya memulangkan data sekolah itu sahaja
-// + angka agregat PPD (purata, kedudukan, taburan taraf) tanpa mendedahkan sekolah lain.
+// Terima kod sekolah dan hanya pulangkan data sekolah itu (2023-2025)
+// + angka agregat PPD (purata, kedudukan, peratusan) tanpa mendedahkan sekolah lain.
 const schools = require('./_data/schools.json');
 
-const METRICS = [
-  { key: 'std5', label: 'Skor Keseluruhan Standard 5' },
-  { key: 'kmNow', label: 'Kemenjadian Murid' },
-  { key: 'pengurusan', label: 'Skor Pengurusan (Standard 1 - 3.3)' },
-  { key: 'pencerapan', label: 'Skor Pencerapan Akhir' },
-  { key: 'skpk', label: 'Skor SKPK' },
-  { key: 'skpm', label: 'Skor SKPM Kualiti@Sekolah' },
-];
-const ALL_KEYS = ['std5', 'kmPrev', 'kmNow', 'peningkatan', 'skpk', 'pengurusan', 'pencerapan', 'skpm'];
-const TARAF_ORDER = ['CEMERLANG K1', 'CEMERLANG K2', 'BAIK K1', 'BAIK K2', 'BAIK K3', 'SEDERHANA'];
+const YEARS = ['2023', '2024', '2025'];
+const KEYS = ['std5', 'km', 'peningkatan', 'skpk', 'pengurusan', 'pencerapan', 'kekuatan', 'pengurusanKami'];
 
 const valid = (v) => typeof v === 'number' && Number.isFinite(v);
 const r2 = (n) => Math.round(n * 100) / 100;
 
-function buildAggregates(school) {
+// Dikira sekali sahaja semasa fungsi dimulakan: nilai setiap kunci bagi setiap tahun.
+const pool = {};
+for (const y of YEARS) {
+  pool[y] = {};
+  for (const k of KEYS) {
+    pool[y][k] = schools.map((s) => s.years[y] && s.years[y][k]).filter(valid);
+  }
+}
+
+function statsFor(year, data) {
   const stats = {};
-  for (const key of ALL_KEYS) {
-    const vals = schools.map((s) => s[key]).filter(valid);
-    const mine = school[key];
+  for (const k of KEYS) {
+    const vals = pool[year][k];
+    const mine = data[k];
     const avg = vals.length ? r2(vals.reduce((a, b) => a + b, 0) / vals.length) : null;
-    let rank = null, percentile = null, above = null, below = null;
+    let rank = null, percentile = null;
     if (valid(mine)) {
-      above = vals.filter((v) => v > mine).length;
-      below = vals.filter((v) => v < mine).length;
+      const above = vals.filter((v) => v > mine).length;
+      const below = vals.filter((v) => v < mine).length;
       rank = 1 + above;
       percentile = vals.length > 1 ? Math.round((below / (vals.length - 1)) * 100) : 100;
     }
-    stats[key] = { avg, rank, total: vals.length, percentile, above, below };
+    stats[k] = { avg, rank, total: vals.length, percentile };
   }
-  const taraf = TARAF_ORDER.map((t) => ({ taraf: t, count: schools.filter((s) => s.taraf === t).length }));
-  return { totalSchools: schools.length, stats, taraf };
+  return stats;
 }
 
 module.exports = (req, res) => {
@@ -59,10 +59,17 @@ module.exports = (req, res) => {
   if (!school) {
     return res.status(404).json({ error: 'Kod sekolah tidak dijumpai dalam PPD Tuaran. Semak semula kod anda.' });
   }
+
+  const years = {};
+  for (const y of YEARS) {
+    const data = school.years[y];
+    if (data) years[y] = { data, stats: statsFor(y, data), totalSchools: pool[y].std5.length };
+  }
   return res.status(200).json({
-    school,
-    metrics: METRICS,
-    district: buildAggregates(school),
+    school: { kod: school.kod, nama: school.nama, peringkat: school.peringkat, jenis: school.jenis },
+    years,
+    latest: YEARS[YEARS.length - 1],
+    totalSchools: schools.length,
   });
 };
 

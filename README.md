@@ -6,7 +6,8 @@ Sekolah masukkan **kod sekolah** (cth. `XBA4303`) dan hanya data sekolah itu dip
 - `public/index.html` - halaman log masuk kod + dashboard (HTML/CSS/JS tanpa library)
 - `public/assets/logo-ppd-tuaran.png` - logo + tulisan KEMENTERIAN PENDIDIKAN / PPD TUARAN
 - `api/school.js` - fungsi Vercel; terima kod, pulangkan data sekolah itu + purata/kedudukan PPD
-- `api/_data/schools.json` - data 85 sekolah (daripada PPD_TUARAN.xlsx). Ia di dalam `api/`, jadi TIDAK boleh dimuat turun terus oleh pelayar.
+- `api/_data/schools.json` - data 85 sekolah bagi 2023, 2024 dan 2025. Ia di dalam `api/`, jadi TIDAK boleh dimuat turun terus oleh pelayar.
+- `scripts/build_data.py` - jana semula `schools.json` daripada 3 fail Excel
 
 ## Deploy
 1. Push folder ini ke GitHub.
@@ -17,4 +18,4 @@ Sekolah masukkan **kod sekolah** (cth. `XBA4303`) dan hanya data sekolah itu dip
 `npm i -g vercel` kemudian `vercel dev`
 
 ## Kemas kini data
-Tukar `api/_data/schools.json` (atau jana semula daripada Excel), commit, push.
+`python3 scripts/build_data.py FAIL_2025.xlsx FAIL_2024.xlsx FAIL_2023.xlsx` (perlu `pip install openpyxl`), kemudian commit dan push.
