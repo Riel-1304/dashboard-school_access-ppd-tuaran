@@ -1,40 +1,9 @@
 // Vercel serverless function: GET/POST /api/school
-// Terima kod sekolah dan hanya pulangkan data sekolah itu (2023-2025)
-// + angka agregat PPD (purata, kedudukan, peratusan) tanpa mendedahkan sekolah lain.
+// Terima kod sekolah dan hanya pulangkan data sekolah itu (2023-2025).
+// Tiada data sekolah lain, purata PPD atau kedudukan dihantar ke pelayar.
 const schools = require('./_data/schools.json');
 
 const YEARS = ['2023', '2024', '2025'];
-const KEYS = ['std5', 'km', 'peningkatan', 'skpk', 'pengurusan', 'pencerapan', 'kekuatan', 'pengurusanKami'];
-
-const valid = (v) => typeof v === 'number' && Number.isFinite(v);
-const r2 = (n) => Math.round(n * 100) / 100;
-
-// Dikira sekali sahaja semasa fungsi dimulakan: nilai setiap kunci bagi setiap tahun.
-const pool = {};
-for (const y of YEARS) {
-  pool[y] = {};
-  for (const k of KEYS) {
-    pool[y][k] = schools.map((s) => s.years[y] && s.years[y][k]).filter(valid);
-  }
-}
-
-function statsFor(year, data) {
-  const stats = {};
-  for (const k of KEYS) {
-    const vals = pool[year][k];
-    const mine = data[k];
-    const avg = vals.length ? r2(vals.reduce((a, b) => a + b, 0) / vals.length) : null;
-    let rank = null, percentile = null;
-    if (valid(mine)) {
-      const above = vals.filter((v) => v > mine).length;
-      const below = vals.filter((v) => v < mine).length;
-      rank = 1 + above;
-      percentile = vals.length > 1 ? Math.round((below / (vals.length - 1)) * 100) : 100;
-    }
-    stats[k] = { avg, rank, total: vals.length, percentile };
-  }
-  return stats;
-}
 
 module.exports = (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
@@ -62,14 +31,12 @@ module.exports = (req, res) => {
 
   const years = {};
   for (const y of YEARS) {
-    const data = school.years[y];
-    if (data) years[y] = { data, stats: statsFor(y, data), totalSchools: pool[y].std5.length };
+    if (school.years[y]) years[y] = { data: school.years[y] };
   }
   return res.status(200).json({
     school: { kod: school.kod, nama: school.nama, peringkat: school.peringkat, jenis: school.jenis },
     years,
     latest: YEARS[YEARS.length - 1],
-    totalSchools: schools.length,
   });
 };
 

@@ -198,6 +198,7 @@ tbody tr:last-child td{border-bottom:0}
 .hl p{margin-top:4px;font-size:12.5px;color:var(--muted);line-height:1.5}
 .hl.good{background:rgba(34,197,94,.1)} .hl.good .ic{background:#22c55e}
 .hl.warn{background:rgba(245,158,11,.12)} .hl.warn .ic{background:#f59e0b}
+.hl.plain{background:var(--soft)} .hl.plain .ic{background:#94a3b8}
 .cheer{margin-top:14px;border-radius:var(--radius);padding:18px 20px;background:var(--cheer);box-shadow:var(--shadow);display:flex;align-items:center;gap:16px}
 .cheer b{display:block;font-size:15.5px;font-weight:800;line-height:1.3}
 .cheer p{font-size:12.5px;color:var(--muted);margin-top:5px;line-height:1.5}
@@ -430,9 +431,9 @@ const tarafColor = t => TARAF_COLOR[t] || '#64748b';
 
 const VIEWS = {
   overview:['Gambaran Keseluruhan','Prestasi sekolah sepintas lalu'],
-  komponen:['Skor Komponen','Skor sekolah berbanding purata PPD'],
+  komponen:['Skor Komponen','Skor sekolah berbanding tahun lepas'],
   banding:['Perbandingan 2023 - 2025','Perkembangan prestasi dari tahun ke tahun'],
-  butiran:['Butiran Skor','Skor terperinci dan kedudukan dalam PPD']
+  butiran:['Butiran Skor','Skor terperinci berbanding tahun lepas']
 };
 
 const state = {data:null, year:'2025', view:'overview'};
@@ -454,7 +455,7 @@ const THEME_BTN = `<button type="button" class="theme-toggle" role="switch" aria
 /* ---------- akses data ---------- */
 const yr = y => state.data.years[y] || null;
 const dv = (y,k) => { const Y = yr(y); return Y ? Y.data[k] : null; };
-const sv = (y,k) => { const Y = yr(y); return Y ? Y.stats[k] : null; };
+const prevYear = y => { const py = String(+y - 1); return yr(py) ? py : null; };
 const availYears = () => YEARS.filter(y => yr(y));
 
 /* ---------- carta ---------- */
@@ -477,8 +478,8 @@ function barChart(items){
     } else {
       g += `<text class="g-ax" x="${x1+bw/2}" y="${T+ph-8}" text-anchor="middle" font-size="10" font-weight="600">Tiada</text>`;
     }
-    if(isNum(it.avg)){
-      const h = Math.max(ph*it.avg/100, 2);
+    if(isNum(it.prev)){
+      const h = Math.max(ph*it.prev/100, 2);
       g += `<rect class="avgbar" x="${x2}" y="${T+ph-h}" width="${aw}" height="${h}" rx="5"/>`;
     }
     g += `<rect class="hit" x="${L+slot*i+2}" y="${T-14}" width="${slot-4}" height="${ph+14}" rx="8" tabindex="0" data-tip="${esc(it.tip)}"/>`;
@@ -486,7 +487,7 @@ function barChart(items){
       g += `<text class="g-lab" x="${cx}" y="${T+ph+20+k*14}" text-anchor="middle" font-size="11" font-weight="600">${esc(ln)}</text>`;
     });
   });
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Carta bar skor sekolah berbanding purata PPD"><defs>${defs}</defs>${g}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Carta bar skor sekolah berbanding tahun lepas"><defs>${defs}</defs>${g}</svg>`;
 }
 
 function yearChart(){
@@ -522,32 +523,31 @@ function yearChart(){
 /* ---------- penolong ---------- */
 const sgn = d => (d >= 0 ? '+' : '−') + Math.abs(d).toFixed(2);
 const delta = (d, unit) => isNum(d) ? `${d >= 0 ? '▲' : '▼'} ${Math.abs(d).toFixed(2)}${unit || ''}` : '';
-function meter(v, avg, wide){
+function meter(v, ref, wide){
   const cl = x => Math.max(0, Math.min(100, x));
-  const up = isNum(avg) ? v >= avg : true;
-  return `<div class="cmp${wide?' wide':''}"><div class="fill" style="width:${cl(v)}%;background:${up?'linear-gradient(90deg,#22c55e,#16a34a)':'linear-gradient(90deg,#fbbf24,#f08a00)'}"></div>${isNum(avg)?`<div class="avg" style="left:calc(${cl(avg)}% - 1px)"></div>`:''}</div>`;
+  return `<div class="cmp${wide?' wide':''}"><div class="fill" style="width:${cl(v)}%;background:linear-gradient(90deg,#3b82f6,#6a4dff)"></div>${isNum(ref)?`<div class="avg" style="left:calc(${cl(ref)}% - 1px)"></div>`:''}</div>`;
 }
 function tarafTrend(a, b){
   if(!a || !b || !(a in TARAF_ORDER) || !(b in TARAF_ORDER)) return null;
   return TARAF_ORDER[b] > TARAF_ORDER[a] ? 'up' : TARAF_ORDER[b] < TARAF_ORDER[a] ? 'down' : 'same';
 }
-const vm = () => { const Y = yr(state.year); return {y:state.year, s:Y.data, S:Y.stats, total:Y.totalSchools}; };
+const vm = () => { const y = state.year, py = prevYear(y); return {y, s:yr(y).data, py, p:py ? yr(py).data : null}; };
 
 /* ---------- paparan: gambaran keseluruhan ---------- */
 function viewOverview(){
-  const {y, s, S} = vm();
-  const diff = k => (isNum(s[k]) && isNum(S[k].avg)) ? s[k] - S[k].avg : null;
-  const vsAvg = k => isNum(diff(k)) ? `${delta(diff(k))} vs purata PPD` : 'Tiada data perbandingan';
-  const kt = (k, name) => isNum(s[k]) ? esc([name, `Skor sekolah: ${fmt(s[k])}`, `Purata PPD: ${fmt(S[k].avg)}`, `Kedudukan ${S[k].rank} daripada ${S[k].total} sekolah`].join('|')) : esc(name + '|Tiada data');
-  const kmSub = isNum(s.peningkatan) ? `${delta(s.peningkatan,'%')} berbanding tahun sebelum` : vsAvg('km');
+  const {y, s, p, py} = vm();
+  const chg = k => (p && isNum(s[k]) && isNum(p[k])) ? s[k] - p[k] : null;
+  const vsPrev = k => isNum(chg(k)) ? `${delta(chg(k))} vs ${py}` : (p ? 'Tiada data tahun lepas' : 'Tahun pertama dalam data');
+  const kt = (k, name) => isNum(s[k]) ? esc([name, `Skor ${y}: ${fmt(s[k])}`, isNum(chg(k)) ? `Skor ${py}: ${fmt(p[k])}` : '', isNum(chg(k)) ? `Perubahan: ${sgn(chg(k))} mata` : ''].filter(Boolean).join('|')) : esc(name + '|Tiada data');
+  const kmSub = isNum(s.peningkatan) ? `${delta(s.peningkatan,'%')} berbanding tahun sebelum` : vsPrev('km');
   const pengesahan = s.pengesahan === 'YA' ? ' • Pengesahan cemerlang: Ya' : s.pengesahan === 'TIDAK' ? ' • Pengesahan cemerlang: Tidak' : '';
 
   const kpis = `
   <section class="kpis" aria-label="Petunjuk utama">
-    <div class="kpi k-blue" data-tip="${kt('std5','Skor Keseluruhan Standard 5')}"><div class="badge">${icon('target','#2b4eea')}</div><div class="txt"><div class="lbl">Skor Standard 5</div><div class="val">${fmt(s.std5)}</div><div class="sub">${vsAvg('std5')}</div></div></div>
-    <div class="kpi k-green" data-tip="${kt('kekuatan','Skor Kekuatan Kami')}"><div class="badge">${icon('award','#0f9d58')}</div><div class="txt"><div class="lbl">Skor Kekuatan Kami</div><div class="val">${fmt(s.kekuatan)}</div><div class="sub">${vsAvg('kekuatan')}</div></div></div>
+    <div class="kpi k-blue" data-tip="${kt('std5','Skor Keseluruhan Standard 5')}"><div class="badge">${icon('target','#2b4eea')}</div><div class="txt"><div class="lbl">Skor Standard 5</div><div class="val">${fmt(s.std5)}</div><div class="sub">${vsPrev('std5')}</div></div></div>
+    <div class="kpi k-green" data-tip="${kt('kekuatan','Skor Kekuatan Kami')}"><div class="badge">${icon('award','#0f9d58')}</div><div class="txt"><div class="lbl">Skor Kekuatan Kami</div><div class="val">${fmt(s.kekuatan)}</div><div class="sub">${vsPrev('kekuatan')}</div></div></div>
     <div class="kpi k-purple" data-tip="${kt('km','Kemenjadian Murid')}"><div class="badge">${icon('trend','#6d28d9')}</div><div class="txt"><div class="lbl">Kemenjadian Murid</div><div class="val">${fmt(s.km)}</div><div class="sub">${kmSub}</div></div></div>
-    <div class="kpi k-orange" data-tip="${kt('pengurusan','Skor Pengurusan (Standard 1 - 3.3)')}"><div class="badge">${icon('brief','#d97706')}</div><div class="txt"><div class="lbl">Skor Pengurusan</div><div class="val">${fmt(s.pengurusan)}</div><div class="sub">${vsAvg('pengurusan')}</div></div></div>
+    <div class="kpi k-orange" data-tip="${kt('pengurusan','Skor Pengurusan (Standard 1 - 3.3)')}"><div class="badge">${icon('brief','#d97706')}</div><div class="txt"><div class="lbl">Skor Pengurusan</div><div class="val">${fmt(s.pengurusan)}</div><div class="sub">${vsPrev('pengurusan')}</div></div></div>
     <div class="kpi k-teal" data-tip="${esc(['Taraf ' + y, nice(s.taraf), 'Ditetapkan sekolah: ' + nice(s.tarafSekolah)].join('|'))}"><div class="badge">${icon('trophy','#0e7fa8')}</div><div class="txt"><div class="lbl">Taraf ${y}</div><div class="val sm">${esc(nice(s.taraf))}</div><div class="sub">Ditetapkan sekolah: ${esc(nice(s.tarafSekolah))}${pengesahan}</div></div></div>
   </section>`;
 
@@ -572,12 +572,14 @@ function viewOverview(){
   /* meter SKPM */
   const mr = [['kekuatan','Skor Kekuatan Kami'],['pengurusanKami','Skor Pengurusan Kami'],['std5','Skor Pencapaian Kami (Standard 5)']].map(([k,name]) => {
     if(!isNum(s[k])) return `<div class="mrow"><div class="mtop"><b>${name}</b><span class="dash">Tiada data</span></div></div>`;
-    const d = diff(k), tip = [name, `Sekolah anda: ${fmt(s[k])}`, `Purata PPD: ${fmt(S[k].avg)} (garis hitam)`, `Kedudukan ${S[k].rank} daripada ${S[k].total} sekolah`].join('|');
-    return `<div class="mrow" data-tip="${esc(tip)}"><div class="mtop"><b>${name}</b><span>${fmt(s[k])}${isNum(d)?`<em class="${d>=0?'up':'down'}">${delta(d)}</em>`:''}</span></div>${meter(s[k], S[k].avg, true)}<small>Purata PPD: ${fmt(S[k].avg)}</small></div>`;
+    const d = chg(k);
+    const tip = [name, `Skor ${y}: ${fmt(s[k])}`, isNum(d) ? `Skor ${py}: ${fmt(p[k])}` : '', isNum(d) ? `Perubahan: ${sgn(d)} mata` : ''].filter(Boolean).join('|');
+    const sub = isNum(d) ? `Tahun lepas (${py}): ${fmt(p[k])}` : (p ? 'Tiada data tahun lepas' : 'Tahun pertama dalam data');
+    return `<div class="mrow" data-tip="${esc(tip)}"><div class="mtop"><b>${name}</b><span>${fmt(s[k])}${isNum(d)?`<em class="${d>=0?'up':'down'}">${delta(d)}</em>`:''}</span></div>${meter(s[k], isNum(d) ? p[k] : null, true)}<small>${sub}</small></div>`;
   }).join('');
   const cardSkpm = `
   <section class="card">
-    <div class="card-h"><div><h2>Skor SKPM Kualiti@Sekolah</h2><p class="note">Tiga domain utama. Garis hitam ialah purata PPD.</p></div></div>
+    <div class="card-h"><div><h2>Skor SKPM Kualiti@Sekolah</h2><p class="note">Tiga domain utama. Garis hitam ialah skor tahun lepas.</p></div></div>
     <div style="margin-top:6px">${mr}</div>
   </section>`;
 
@@ -596,26 +598,35 @@ function viewOverview(){
 
 /* ---------- paparan: skor komponen ---------- */
 function viewKomponen(){
-  const {y, s, S, total} = vm();
+  const {y, s, p, py} = vm();
   const items = METRICS.map(m => {
-    const v = s[m.k], a = S[m.k].avg, d = (isNum(v) && isNum(a)) ? v - a : null;
+    const v = s[m.k], pv = p ? p[m.k] : null, d = (isNum(v) && isNum(pv)) ? v - pv : null;
     const tip = isNum(v)
-      ? [m.name, `Sekolah anda: ${fmt(v)}`, `Purata PPD: ${fmt(a)}`, isNum(d) ? `Beza: ${sgn(d)} ${d>=0?'(melebihi purata)':'(di bawah purata)'}` : ''].filter(Boolean).join('|')
-      : [m.name, 'Tiada data untuk sekolah ini', `Purata PPD: ${fmt(a)}`].join('|');
-    return {label:m.short, value:v, avg:a, tip, grad:m.grad, name:m.name, d};
+      ? [m.name, `${y}: ${fmt(v)}`, isNum(pv) ? `${py}: ${fmt(pv)}` : (p ? `${py}: tiada data` : ''), isNum(d) ? `Perubahan: ${sgn(d)} mata` : ''].filter(Boolean).join('|')
+      : [m.name, `Tiada data untuk ${y}`].join('|');
+    return {label:m.short, value:v, prev:pv, tip, grad:m.grad, name:m.name, d};
   });
   const withD = items.filter(i => isNum(i.d)).sort((a,b) => b.d - a.d);
-  const best = withD[0], worst = withD[withD.length-1];
-  const hlBest = best ? `<div class="hl good"><div class="ic">▲</div><div><b>Paling kukuh berbanding PPD</b><strong>${esc(best.name)}</strong><p>${best.d>=0?`Melebihi purata PPD sebanyak ${best.d.toFixed(2)} mata`:`Beza terkecil daripada purata PPD (${sgn(best.d)})`} (skor ${fmt(best.value)} berbanding purata ${fmt(best.avg)}).</p></div></div>` : '';
-  const hlWorst = (worst && worst.d < 0) ? `<div class="hl warn"><div class="ic">▼</div><div><b>Perlu ditambah baik</b><strong>${esc(worst.name)}</strong><p>Di bawah purata PPD sebanyak ${Math.abs(worst.d).toFixed(2)} mata (skor ${fmt(worst.value)} berbanding purata ${fmt(worst.avg)}).</p></div></div>`
-    : `<div class="hl good"><div class="ic">✓</div><div><b>Perlu ditambah baik</b><strong>Tiada komponen di bawah purata PPD</strong><p>Semua komponen yang ada data berada pada atau melebihi purata PPD.</p></div></div>`;
+  let hl;
+  if(p && withD.length){
+    const best = withD[0], worst = withD[withD.length-1];
+    const left = best.d > 0
+      ? `<div class="hl good"><div class="ic">▲</div><div><b>Paling banyak meningkat</b><strong>${esc(best.name)}</strong><p>Naik ${best.d.toFixed(2)} mata daripada ${py} kepada ${y}.</p></div></div>`
+      : `<div class="hl plain"><div class="ic">–</div><div><b>Paling banyak meningkat</b><strong>Tiada komponen yang meningkat</strong><p>Skor kekal atau menurun berbanding ${py}.</p></div></div>`;
+    const right = worst.d < 0
+      ? `<div class="hl warn"><div class="ic">▼</div><div><b>Perlu perhatian</b><strong>${esc(worst.name)}</strong><p>Turun ${Math.abs(worst.d).toFixed(2)} mata daripada ${py} kepada ${y}.</p></div></div>`
+      : `<div class="hl good"><div class="ic">✓</div><div><b>Perlu perhatian</b><strong>Tiada komponen yang menurun</strong><p>Semua komponen meningkat atau kekal berbanding ${py}.</p></div></div>`;
+    hl = `<div class="grid g-half">${left}${right}</div>`;
+  } else {
+    hl = `<div class="notice" style="margin-top:14px">${y} ialah tahun pertama dalam data, jadi belum ada perbandingan dengan tahun lepas. Lihat tab Perbandingan 2023 - 2025 untuk perkembangan antara tahun.</div>`;
+  }
   return `
   <section class="card">
-    <div class="card-h"><div><h2>Skor Mengikut Komponen ${y}</h2><p class="note">Skor sekolah berbanding purata ${total} sekolah PPD Tuaran</p></div><span class="hint-chip">Arahkan kursor</span></div>
+    <div class="card-h"><div><h2>Skor Mengikut Komponen ${y}</h2><p class="note">${p ? `Skor ${y} berbanding ${py}` : `Skor ${y}`}</p></div><span class="hint-chip">Arahkan kursor</span></div>
     <div class="chart-scroll">${barChart(items)}</div>
-    <div class="legend-inline"><span><i style="background:linear-gradient(135deg,#2b4eea,#5b8cff)"></i>Sekolah anda</span><span><i style="background:var(--avgbar)"></i>Purata PPD</span></div>
+    <div class="legend-inline"><span><i style="background:linear-gradient(135deg,#2b4eea,#5b8cff)"></i>${y}</span>${p ? `<span><i style="background:var(--avgbar)"></i>${py}</span>` : ''}</div>
   </section>
-  <div class="grid g-half">${hlBest}${hlWorst}</div>`;
+  ${hl}`;
 }
 
 /* ---------- paparan: perbandingan ---------- */
@@ -625,9 +636,10 @@ function viewBanding(){
   const body = rowKeys.map(k => {
     const m = MET[k], u = m.unit || '';
     const cells = YEARS.map(yy => {
-      const v = dv(yy, k), st = sv(yy, k), cur = yy === state.year ? ' cur' : '';
+      const v = dv(yy, k), cur = yy === state.year ? ' cur' : '';
       if(!isNum(v)) return `<td class="dash${cur}">–</td>`;
-      const tip = [`${m.name} • ${yy}`, `Sekolah anda: ${fmt(v)}${u}`, isNum(st.avg) ? `Purata PPD: ${fmt(st.avg)}${u}` : '', isNum(st.rank) ? `Kedudukan ${st.rank} daripada ${st.total} sekolah` : ''].filter(Boolean).join('|');
+      const pyv = dv(String(+yy - 1), k);
+      const tip = [`${m.name} • ${yy}`, `Skor: ${fmt(v)}${u}`, (k !== 'peningkatan' && isNum(pyv)) ? `Perubahan daripada ${+yy - 1}: ${sgn(v - pyv)} mata` : ''].filter(Boolean).join('|');
       return `<td class="${cur.trim()}" data-tip="${esc(tip)}">${fmt(v)}${u}</td>`;
     }).join('');
     let chg = '<td class="dash">–</td>';
@@ -673,22 +685,20 @@ function viewBanding(){
 
 /* ---------- paparan: butiran skor ---------- */
 function viewButiran(){
-  const {y, s, S} = vm();
+  const {y, s, p, py} = vm();
   const rows = ['std5','km','peningkatan','skpk','pengurusan','pencerapan','kekuatan','pengurusanKami'].map(k => {
-    const m = MET[k], u = m.unit || '', v = s[k], st = S[k];
-    if(!isNum(v)) return `<tr><td>${m.name}</td><td class="dash" colspan="5">Tiada data untuk sekolah ini</td></tr>`;
-    const d = isNum(st.avg) ? v - st.avg : null;
-    const bar = k !== 'peningkatan';
-    const meterCell = bar
-      ? `<div data-tip="${esc([m.name, `Sekolah anda: ${fmt(v)}`, `Purata PPD: ${fmt(st.avg)} (garis hitam)`].join('|'))}">${meter(v, st.avg)}</div>`
-      : `<span class="${v>=0?'up':'down'}">${v>=0?'▲':'▼'} ${Math.abs(v).toFixed(2)}%</span>`;
-    return `<tr><td>${m.name}</td><td>${fmt(v)}${u}</td><td>${fmt(st.avg)}${u}</td><td class="${d>=0?'up':'down'}">${isNum(d)?sgn(d):'–'}</td><td>${st.rank}<span class="dash"> / ${st.total}</span></td><td>${meterCell}</td></tr>`;
+    const m = MET[k], u = m.unit || '', v = s[k];
+    if(!isNum(v)) return `<tr><td>${m.name}</td><td class="dash" colspan="3">Tiada data untuk sekolah ini</td></tr>`;
+    const pv = p ? p[k] : null;
+    const d = (k !== 'peningkatan' && isNum(pv)) ? v - pv : null;
+    const tip = [m.name, `${y}: ${fmt(v)}${u}`, isNum(pv) ? `${py}: ${fmt(pv)}${u}` : '', isNum(d) ? `Perubahan: ${sgn(d)} mata` : ''].filter(Boolean).join('|');
+    return `<tr data-tip="${esc(tip)}"><td>${m.name}</td><td>${fmt(v)}${u}</td><td>${isNum(pv) ? fmt(pv) + u : '–'}</td><td class="${isNum(d) ? (d>=0?'up':'down') : 'dash'}">${isNum(d) ? `${d>=0?'▲':'▼'} ${Math.abs(d).toFixed(2)}` : '–'}</td></tr>`;
   }).join('');
   return `
   <section class="card">
-    <div class="card-h"><div><h2>Butiran Skor Sekolah ${y}</h2><p class="note">Kedudukan dikira daripada sekolah PPD Tuaran yang mempunyai data bagi komponen berkenaan.</p></div></div>
+    <div class="card-h"><div><h2>Butiran Skor Sekolah ${y}</h2><p class="note">${p ? `Skor ${y} berbanding ${py}.` : `${y} ialah tahun pertama dalam data, jadi belum ada perbandingan dengan tahun lepas.`}</p></div></div>
     <div class="tbl-scroll"><table>
-      <thead><tr><th scope="col">Komponen</th><th scope="col">Skor Sekolah</th><th scope="col">Purata PPD</th><th scope="col">Beza</th><th scope="col">Kedudukan</th><th scope="col">Berbanding PPD</th></tr></thead>
+      <thead><tr><th scope="col">Komponen</th><th scope="col">Skor ${y}</th><th scope="col">${p ? 'Skor ' + py : 'Tahun Lepas'}</th><th scope="col">Perubahan</th></tr></thead>
       <tbody>${rows}</tbody>
     </table></div>
   </section>`;
@@ -725,7 +735,7 @@ function render(){
     </header>`;
   const views = {overview:viewOverview(), komponen:viewKomponen(), banding:viewBanding(), butiran:viewButiran()};
   $('#dash').innerHTML = topbar + Object.keys(views).map(k => `<section class="view" data-view="${k}">${printHead(k)}${views[k]}</section>`).join('') +
-    `<p class="foot">Data: 2023 - 2025 • Sumber: Pejabat Pendidikan Daerah Tuaran • Purata PPD dikira daripada ${state.data.totalSchools} sekolah</p>`;
+    `<p class="foot">Data: 2023 - 2025 • Sumber: Pejabat Pendidikan Daerah Tuaran</p>`;
   applyThemeUI();
   setView(state.view, true);
   document.title = `${sc.nama} | Dashboard Prestasi Sekolah PPD Tuaran`;
