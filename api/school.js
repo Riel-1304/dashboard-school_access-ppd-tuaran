@@ -53,7 +53,7 @@ module.exports = (req, res) => {
 
   kod = String(kod || '').trim().toUpperCase().replace(/\s+/g, '');
   if (!/^[A-Z0-9]{5,12}$/.test(kod)) {
-    return res.status(400).json({ error: 'Format kod sekolah tidak sah. Contoh: XBAxxxx.' });
+    return res.status(400).json({ error: 'Format kod sekolah tidak sah. Contoh: XBA4303.' });
   }
   const school = schools.find((s) => s.kod === kod);
   if (!school) {
