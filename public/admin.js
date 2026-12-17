@@ -538,34 +538,32 @@
     return `<ul class="insights">${out.map(([k, t]) => `<li><span class="ib ${k}">${ico[k]}</span><span>${t}</span></li>`).join('')}</ul>`;
   }
 
+  const STABS = [['taraf', 'Taraf sekolah'], ['komponen', 'Skor komponen'], ['perkembangan', 'Perkembangan'], ['jadual', 'Senarai sekolah']];
+
   function renderStatsBody() {
     const y = S.sy, py = prevYear(y), list = pool();
     const withY = list.filter((s) => s.years[y]).length;
-    const prog = py
-      ? `<section class="card"><div class="card-h"><div><h2>Perkembangan Berbanding ${py}</h2><p class="note">Setiap baris ialah satu komponen. Hijau = sekolah yang skornya meningkat.</p></div><span class="hint-chip">Arahkan kursor</span></div>${progressChart(list, y, py)}</section>`
-      : `<div class="notice">${y} ialah tahun pertama dalam data, jadi belum ada perbandingan dengan tahun lepas.</div>`;
-    const move = py
-      ? `<section class="card"><div class="card-h"><div><h2>Pergerakan Taraf</h2><p class="note">Taraf ${y} berbanding taraf ${py}. Klik nama sekolah untuk membuka dashboardnya.</p></div></div>${movement(list, y, py)}</section>`
-      : '';
+    if (!STABS.some((t) => t[0] === S.stab)) S.stab = 'taraf';
+    const panels = {
+      taraf: `<p class="q">Berapa banyak sekolah pada setiap peringkat taraf?</p><p class="note">Arahkan kursor pada bar untuk melihat pecahan K1, K2 dan K3.</p>${tarafChart(list)}
+        ${py ? `<p class="q" style="margin-top:26px">Bagaimana taraf sekolah bergerak berbanding ${py}?</p><p class="note">Klik nama sekolah untuk membuka dashboardnya.</p>${movement(list, y, py)}` : ''}`,
+      komponen: `<p class="q">Berapa purata skor bagi setiap komponen?</p><p class="note">Panjang bar ialah purata ${y}.${py ? ` Garis hitam ialah purata ${py}.` : ''}</p><div style="margin-top:6px">${componentRows(list, y, py)}</div>`,
+      perkembangan: py
+        ? `<p class="q">Berapa banyak sekolah yang skornya meningkat berbanding ${py}?</p><p class="note">Setiap baris ialah satu komponen. Hijau = meningkat, kelabu = kekal, jingga = menurun.</p>${progressChart(list, y, py)}`
+        : `<div class="notice" style="margin-top:14px">${y} ialah tahun pertama dalam data, jadi belum ada perbandingan dengan tahun lepas.</div>`,
+      jadual: `<p class="q">Cari sekolah dalam senarai</p><p class="note">Disusun mengikut nama. Klik tajuk lajur untuk menyusun semula, atau klik baris untuk membuka dashboard sekolah.</p><div id="allTable">${tableHTML(list, y, py)}</div>`,
+    };
+    const tabs = STABS.map(([k, label]) => `<button type="button" role="tab" class="${k === S.stab ? 'on' : ''}" aria-selected="${k === S.stab}" data-stab="${k}">${label}</button>`).join('');
     $('#statsBody').innerHTML = `
       ${statsKpis(list, y, py)}
       <section class="card" style="margin-top:14px">
         <div class="card-h"><div><h2>Rumusan ${y}</h2><p class="note">Ringkasan prestasi ${withY} sekolah dalam ayat mudah.</p></div></div>
         ${insights(list, y, py)}
       </section>
-      <div class="grid g-half">
-        <div class="col">
-          <section class="card"><div class="card-h"><div><h2>Taburan Taraf</h2><p class="note">Berapa sekolah pada setiap peringkat taraf, bagi setiap tahun.</p></div><span class="hint-chip">Arahkan kursor</span></div>${tarafChart(list)}</section>
-          ${move}
-        </div>
-        <div class="col">
-          <section class="card"><div class="card-h"><div><h2>Purata Skor Mengikut Komponen</h2><p class="note">Panjang bar ialah purata ${y}. Garis hitam ialah purata ${py || 'tahun lepas'}${py ? '' : ' (tiada data)'}.</p></div><span class="hint-chip">Arahkan kursor</span></div><div style="margin-top:6px">${componentRows(list, y, py)}</div></section>
-          ${prog}
-        </div>
-      </div>
       <section class="card" style="margin-top:14px">
-        <div class="card-h"><div><h2>Jadual Semua Sekolah ${y}</h2><p class="note">Disusun mengikut nama. Klik tajuk lajur untuk menyusun semula, atau klik baris untuk membuka dashboard sekolah.</p></div></div>
-        <div id="allTable">${tableHTML(list, y, py)}</div>
+        <div class="card-h"><div><h2>Lihat Butiran</h2><p class="note">Pilih satu paparan di bawah. Satu paparan ditunjukkan pada satu masa.</p></div></div>
+        <div class="seg" role="tablist" aria-label="Paparan butiran">${tabs}</div>
+        ${STABS.map(([k]) => `<div class="spanel ${k === S.stab ? '' : 'hidden'}" data-p="${k}" role="tabpanel">${panels[k]}</div>`).join('')}
       </section>`;
   }
 
@@ -601,6 +599,13 @@
       else if (e.target.id === 'sJenis') { S.sj = e.target.value; renderStatsBody(); }
     });
     box.addEventListener('click', async (e) => {
+      const tb = e.target.closest('[data-stab]');
+      if (tb) {
+        S.stab = tb.dataset.stab;
+        $$('[data-stab]', box).forEach((b) => { const on = b.dataset.stab === S.stab; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
+        $$('.spanel', box).forEach((pn) => pn.classList.toggle('hidden', pn.dataset.p !== S.stab));
+        return;
+      }
       const sb = e.target.closest('[data-sort]');
       if (sb) {
         const k = sb.dataset.sort;
