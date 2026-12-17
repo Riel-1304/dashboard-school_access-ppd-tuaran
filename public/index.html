@@ -76,7 +76,7 @@ html[data-theme="dark"] .theme-toggle .moon{background:linear-gradient(135deg,#6
 .btn-primary:disabled{opacity:.7;cursor:progress;transform:none}
 
 /* ---------- APP SHELL ---------- */
-.app{display:grid;grid-template-columns:272px 1fr;min-height:100vh;background:linear-gradient(180deg,var(--navy-900),var(--navy-800))}
+.app{display:grid;grid-template-columns:272px minmax(0,1fr);min-height:100vh;background:linear-gradient(180deg,var(--navy-900),var(--navy-800))}
 .sidebar{padding:22px 18px 20px;display:flex;flex-direction:column;gap:18px;position:sticky;top:0;height:100vh;color:#fff;background:linear-gradient(180deg,var(--navy-950) 0%,var(--navy-900) 55%,#13246a 100%)}
 .brand img{width:100%;max-width:236px;height:auto;margin:0 auto}
 .brand .tag{margin-top:10px;text-align:center;font-size:12.5px;font-weight:700;letter-spacing:.02em;color:#9fb4ff}
@@ -86,6 +86,10 @@ html[data-theme="dark"] .theme-toggle .moon{background:linear-gradient(135deg,#6
 .nav button.active{background:linear-gradient(135deg,#2f6bff,#4a86ff);color:#fff;box-shadow:0 8px 20px rgba(47,107,255,.4)}
 .nav svg{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .nav .sep{height:1px;background:rgba(255,255,255,.09);margin:8px 4px}
+.nav-group{display:flex;flex-direction:column;gap:6px}
+.nav-label{font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#7f93d6;padding:8px 14px 2px}
+#app[data-role="school"] .nav-admin,#app[data-role="school"] #navSchoolLbl{display:none}
+#app:not([data-mode="school"]) .nav-school{display:none}
 .nav button.logout{border-color:var(--red);color:#ff9a9e;background:rgba(229,72,77,.08)}
 .nav button.logout:hover{background:var(--red);color:#fff}
 
@@ -178,7 +182,7 @@ svg circle[data-tip]:hover,svg circle[data-tip]:focus{r:8;outline:none}
 
 /* jadual */
 table{width:100%;border-collapse:separate;border-spacing:0;margin-top:12px;font-size:13px}
-.tbl-scroll{overflow-x:auto}
+.tbl-scroll{overflow-x:auto;position:relative}
 thead th{background:var(--thead);color:#fff;font-size:11.5px;font-weight:700;text-align:center;padding:12px 10px;white-space:nowrap}
 thead th:first-child{border-top-left-radius:12px;text-align:left;padding-left:16px}
 thead th:last-child{border-top-right-radius:12px}
@@ -198,6 +202,61 @@ tbody tr:last-child td{border-bottom:0}
 .hl p{margin-top:4px;font-size:12.5px;color:var(--muted);line-height:1.5}
 .hl.good{background:rgba(34,197,94,.1)} .hl.good .ic{background:#22c55e}
 .hl.warn{background:rgba(245,158,11,.12)} .hl.warn .ic{background:#f59e0b}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* admin */
+.adm-banner{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.back-btn{border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:12.5px;font-weight:700;border-radius:99px;height:32px;padding:0 14px;cursor:pointer;transition:border-color .12s,color .12s}
+.back-btn:hover{border-color:var(--blue);color:var(--blue)}
+.chip.admin{background:linear-gradient(135deg,#6a4dff,#2f6bff);color:#fff;border:0}
+.adm-msg{margin-top:14px;padding:11px 14px;border-radius:12px;font-size:13px;font-weight:600}
+.adm-msg.ok{background:rgba(34,197,94,.12);color:var(--green)} .adm-msg.err{background:rgba(229,72,77,.12);color:var(--red)}
+.adm-filter{margin-top:20px;overflow:visible;position:relative;z-index:5}
+.adm-search{position:relative}
+.adm-search > svg{position:absolute;left:16px;top:26px;transform:translateY(-50%);width:19px;height:19px;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.adm-search input{width:100%;height:52px;border-radius:14px;border:2px solid var(--line);background:var(--soft);padding:0 16px 0 46px;font-size:15px;font-weight:600;color:var(--ink);transition:border-color .15s,background .15s}
+.adm-search input:focus{outline:none;border-color:var(--blue);background:var(--card)}
+.sug{position:absolute;left:0;right:0;top:58px;z-index:30;list-style:none;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px rgba(8,15,43,.28);padding:6px;max-height:400px;overflow:auto}
+.sug li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;cursor:pointer;font-size:13.5px;font-weight:700}
+.sug li[aria-selected="true"],.sug li[data-i]:hover{background:var(--hover)}
+.sug li .nm{flex:1;min-width:0}
+.sug li .nm span{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-top:1px}
+.sug li.cat .ico{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--soft-chip-bg);color:var(--soft-chip-ink);font-size:16px}
+.sug li.more,.sug li.none{cursor:default;color:var(--muted);font-weight:600;font-size:12.5px}
+mark{background:rgba(47,107,255,.2);color:inherit;border-radius:3px;padding:0 1px}
+.adm-filters{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-top:14px}
+.fsel{display:flex;flex-direction:column;gap:5px;font-size:11.5px;font-weight:700;color:var(--muted)}
+.fsel select{height:42px;min-width:150px;border-radius:12px;border:1.5px solid var(--line);background:var(--soft);color:var(--ink);font-size:13.5px;font-weight:700;padding:0 12px;cursor:pointer}
+.btn-ghost.small{height:42px;padding:0 16px;font-size:13px}
+.btn-ghost:disabled{opacity:.45;cursor:not-allowed}
+table.adm tbody td:first-child{min-width:0;white-space:nowrap}
+table.adm td.l,table.adm th:nth-child(-n+2){text-align:left}
+table.adm td.r{text-align:right}
+table.adm td.mono{font-variant-numeric:tabular-nums;letter-spacing:.02em}
+table.adm tbody td:nth-child(2){white-space:normal;min-width:240px}
+tr.clickable{cursor:pointer}
+tr.clickable:hover td{background:var(--hover)}
+.btn-open{border:0;border-radius:10px;height:32px;padding:0 16px;font-size:12.5px;font-weight:700;color:#fff;cursor:pointer;background:linear-gradient(135deg,#2f6bff,#6a4dff)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:14px}
+.stat{background:var(--soft);border-radius:12px;padding:12px 14px}
+.stat span{display:block;font-size:11.5px;color:var(--muted);font-weight:700}
+.stat b{display:block;font-size:22px;margin:2px 0}
+.adm-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.adm-hint{font-size:12.5px;color:var(--muted);font-weight:600}
+.drop{display:block;margin-top:14px;border:2px dashed var(--line);border-radius:16px;padding:30px 20px;text-align:center;color:var(--muted);cursor:pointer;transition:border-color .15s,background .15s}
+.drop b{display:block;color:var(--ink);font-size:14.5px;margin-bottom:4px}
+.drop span{font-size:12.5px}
+.drop:hover,.drop.over,.drop:focus-visible{border-color:var(--blue);background:var(--soft)}
+.fcard{border:1.5px solid var(--line);border-radius:14px;padding:14px;margin-top:12px;display:flex;justify-content:space-between;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.fcard.ok{border-color:rgba(34,197,94,.45)} .fcard.err{border-color:var(--red)}
+.fcard .fn{font-weight:800;font-size:14px;word-break:break-all}
+.fcard .meta{font-size:12.5px;color:var(--muted);line-height:1.6;margin-top:3px}
+.fcard .meta.warn{color:#d97706;font-weight:600}
+.fctl{display:flex;gap:10px;align-items:flex-end}
+.banner{border-radius:14px;padding:14px 16px;font-size:13px;line-height:1.6;margin-top:14px}
+.banner ol,.banner ul{margin:6px 0 0 20px}
+.banner.warn{background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.45)}
+.banner.ok{background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.45)}
+.banner.err{background:rgba(229,72,77,.1);border:1px solid rgba(229,72,77,.45)}
 .hl.plain{background:var(--soft)} .hl.plain .ic{background:#94a3b8}
 .cheer{margin-top:14px;border-radius:var(--radius);padding:18px 20px;background:var(--cheer);box-shadow:var(--shadow);display:flex;align-items:center;gap:16px}
 .cheer b{display:block;font-size:15.5px;font-weight:800;line-height:1.3}
@@ -261,10 +320,11 @@ tbody tr:last-child td{border-bottom:0}
   .g-ov,.g-half{grid-template-columns:1fr}
 }
 @media (max-width:900px){
-  .app{grid-template-columns:1fr;background:var(--bg)}
+  .app{grid-template-columns:minmax(0,1fr);background:var(--bg)}
   .sidebar{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:14px 16px 12px;gap:10px}
   .brand{flex:1;max-width:230px}
-  .brand .tag,.nav .sep{display:none}
+  .brand .tag,.nav .sep,.nav-label{display:none}
+  .nav-group{flex-direction:row;gap:8px}
   .nav{order:3;width:100%;flex-direction:row;gap:8px;overflow-x:auto;margin:0;padding-bottom:4px}
   .nav button{width:auto;white-space:nowrap;padding:9px 13px;font-size:13px;background:rgba(255,255,255,.08)}
   .nav button.active{background:linear-gradient(135deg,#2f6bff,#4a86ff)}
@@ -349,22 +409,36 @@ tbody tr:last-child td{border-bottom:0}
       <div class="tag">Dashboard Prestasi Sekolah</div>
     </div>
     <nav class="nav" aria-label="Menu dashboard">
-      <button type="button" class="nav-link active" data-view="overview">
-        <svg viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
-        Gambaran Keseluruhan
-      </button>
-      <button type="button" class="nav-link" data-view="komponen">
-        <svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
-        Skor Komponen
-      </button>
-      <button type="button" class="nav-link" data-view="banding">
-        <svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
-        Perbandingan 2023 - 2025
-      </button>
-      <button type="button" class="nav-link" data-view="butiran">
-        <svg viewBox="0 0 24 24"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></svg>
-        Butiran Skor
-      </button>
+      <div class="nav-group nav-admin">
+        <div class="nav-label">Admin</div>
+        <button type="button" class="adm-link" data-adm="list">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          Senarai Sekolah
+        </button>
+        <button type="button" class="adm-link" data-adm="upload">
+          <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+          Muat Naik Data
+        </button>
+      </div>
+      <div class="nav-group nav-school">
+        <div class="nav-label" id="navSchoolLbl">Sekolah dibuka</div>
+        <button type="button" class="nav-link active" data-view="overview">
+          <svg viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+          Gambaran Keseluruhan
+        </button>
+        <button type="button" class="nav-link" data-view="komponen">
+          <svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+          Skor Komponen
+        </button>
+        <button type="button" class="nav-link" data-view="banding">
+          <svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+          <span id="navBandingTxt">Perbandingan Tahunan</span>
+        </button>
+        <button type="button" class="nav-link" data-view="butiran">
+          <svg viewBox="0 0 24 24"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></svg>
+          Butiran Skor
+        </button>
+      </div>
       <div class="sep"></div>
       <button type="button" class="logout" id="logoutBtn">
         <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
@@ -375,6 +449,8 @@ tbody tr:last-child td{border-bottom:0}
 
   <main class="main" id="top">
     <div id="dash"></div>
+    <div id="adminHome" class="hidden"></div>
+    <div id="adminUpload" class="hidden"></div>
   </main>
 </div>
 
@@ -406,7 +482,8 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const isNum = v => typeof v === 'number' && isFinite(v);
 const fmt = (v, d=2) => isNum(v) ? v.toFixed(d) : '–';
 const STORE_KEY = 'ppdt_kod_sekolah', THEME_KEY = 'ppdt_theme';
-const YEARS = ['2023','2024','2025'];
+let YEARS = [];
+const rangeLbl = () => YEARS.length > 1 ? `${YEARS[0]} - ${YEARS[YEARS.length-1]}` : (YEARS[0] || '');
 
 const METRICS = [
   {k:'std5', name:'Skor Keseluruhan Standard 5', short:['Standard 5'], color:'#3b82f6', grad:['#2b4eea','#5b8cff']},
@@ -432,11 +509,11 @@ const tarafColor = t => TARAF_COLOR[t] || '#64748b';
 const VIEWS = {
   overview:['Gambaran Keseluruhan','Prestasi sekolah sepintas lalu'],
   komponen:['Skor Komponen','Skor sekolah berbanding tahun lepas'],
-  banding:['Perbandingan 2023 - 2025','Perkembangan prestasi dari tahun ke tahun'],
+  banding:['Perbandingan Tahunan','Perkembangan prestasi dari tahun ke tahun'],
   butiran:['Butiran Skor','Skor terperinci berbanding tahun lepas']
 };
 
-const state = {data:null, year:'2025', view:'overview'};
+const state = {data:null, year:'', view:'overview', role:null, mode:'school', adminCode:null};
 
 /* ---------- ikon ---------- */
 const ICON = {
@@ -490,34 +567,43 @@ function barChart(items){
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Carta bar skor sekolah berbanding tahun lepas"><defs>${defs}</defs>${g}</svg>`;
 }
 
+const YPAL = {
+  1:[['#1fa85a','#4ade80']],
+  2:[['#5b8cff','#8fb0ff'],['#1fa85a','#4ade80']],
+  3:[['#9fb1dd','#c3d0ee'],['#5b8cff','#8fb0ff'],['#1fa85a','#4ade80']],
+  4:[['#c6d2ee','#e0e8f8'],['#9fb1dd','#c3d0ee'],['#5b8cff','#8fb0ff'],['#1fa85a','#4ade80']],
+  5:[['#dbe4f6','#eef2fb'],['#c6d2ee','#e0e8f8'],['#9fb1dd','#c3d0ee'],['#5b8cff','#8fb0ff'],['#1fa85a','#4ade80']]
+};
+const chartYears = () => YEARS.slice(-5);
+const yearColors = () => YPAL[chartYears().length] || YPAL[1];
 function yearChart(){
-  const YC = {'2023':['#9fb1dd','#c3d0ee'], '2024':['#5b8cff','#8fb0ff'], '2025':['#1fa85a','#4ade80']};
+  const cy = chartYears(), pal = yearColors(), n = cy.length;
   const W = 720, H = 320, L = 40, R = 10, T = 22, B = 58;
-  const pw = W-L-R, ph = H-T-B, n = METRICS.length, slot = pw/n;
+  const pw = W-L-R, ph = H-T-B, nm = METRICS.length, slot = pw/nm;
   const y = v => T + ph - (v/100)*ph;
   let g = '', defs = '';
-  YEARS.forEach(yy => { defs += `<linearGradient id="yg${yy}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${YC[yy][1]}"/><stop offset="1" stop-color="${YC[yy][0]}"/></linearGradient>`; });
+  cy.forEach((yy,j) => { defs += `<linearGradient id="yg${yy}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${pal[j][1]}"/><stop offset="1" stop-color="${pal[j][0]}"/></linearGradient>`; });
   for(let t=0; t<=100; t+=20){
     g += `<line class="g-line" x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}"/><text class="g-ax" x="${L-8}" y="${y(t)}" text-anchor="end" dominant-baseline="central" font-size="10.5" font-weight="600">${t}</text>`;
   }
   METRICS.forEach((m,i) => {
-    const cx = L + slot*i + slot/2, bw = 21, gp = 3, tot = YEARS.length*bw + (YEARS.length-1)*gp, x0 = cx - tot/2;
-    YEARS.forEach((yy,j) => {
+    const cx = L + slot*i + slot/2, gp = 3, bw = Math.min(21, (slot - 14 - (n-1)*gp) / n), tot = n*bw + (n-1)*gp, x0 = cx - tot/2;
+    cy.forEach((yy,j) => {
       const v = dv(yy, m.k), bx = x0 + j*(bw+gp);
       if(isNum(v)){
         const h = Math.max(ph*v/100, 2);
-        g += `<rect x="${bx}" y="${T+ph-h}" width="${bw}" height="${h}" rx="4" fill="url(#yg${yy})"/><text class="g-val" x="${bx+bw/2}" y="${T+ph-h-5}" text-anchor="middle" font-size="9.5" font-weight="800">${v.toFixed(1)}</text>`;
+        g += `<rect x="${bx}" y="${T+ph-h}" width="${bw}" height="${h}" rx="4" fill="url(#yg${yy})"/><text class="g-val" x="${bx+bw/2}" y="${T+ph-h-5}" text-anchor="middle" font-size="${n>3?8.5:9.5}" font-weight="800">${v.toFixed(1)}</text>`;
       } else {
         g += `<text class="g-ax" x="${bx+bw/2}" y="${T+ph-6}" text-anchor="middle" font-size="9.5" font-weight="700">–</text>`;
       }
     });
-    const av = YEARS.filter(yy => isNum(dv(yy, m.k)));
+    const av = cy.filter(yy => isNum(dv(yy, m.k)));
     const d = av.length > 1 ? dv(av[av.length-1], m.k) - dv(av[0], m.k) : null;
-    const tip = [m.name, ...YEARS.map(yy => `${yy}: ${isNum(dv(yy,m.k)) ? fmt(dv(yy,m.k)) : 'tiada data'}`), isNum(d) ? `Perubahan ${av[0]} ke ${av[av.length-1]}: ${sgn(d)} mata` : ''].filter(Boolean).join('|');
+    const tip = [m.name, ...cy.map(yy => `${yy}: ${isNum(dv(yy,m.k)) ? fmt(dv(yy,m.k)) : 'tiada data'}`), isNum(d) ? `Perubahan ${av[0]} ke ${av[av.length-1]}: ${sgn(d)} mata` : ''].filter(Boolean).join('|');
     g += `<rect class="hit" x="${L+slot*i+2}" y="${T-14}" width="${slot-4}" height="${ph+14}" rx="8" tabindex="0" data-tip="${esc(tip)}"/>`;
     m.short.forEach((ln,k) => { g += `<text class="g-lab" x="${cx}" y="${T+ph+20+k*14}" text-anchor="middle" font-size="11" font-weight="600">${esc(ln)}</text>`; });
   });
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Carta bar skor mengikut tahun 2023, 2024 dan 2025"><defs>${defs}</defs>${g}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Carta bar skor mengikut tahun ${esc(cy.join(', '))}"><defs>${defs}</defs>${g}</svg>`;
 }
 
 /* ---------- penolong ---------- */
@@ -618,7 +704,7 @@ function viewKomponen(){
       : `<div class="hl good"><div class="ic">✓</div><div><b>Perlu perhatian</b><strong>Tiada komponen yang menurun</strong><p>Semua komponen meningkat atau kekal berbanding ${py}.</p></div></div>`;
     hl = `<div class="grid g-half">${left}${right}</div>`;
   } else {
-    hl = `<div class="notice" style="margin-top:14px">${y} ialah tahun pertama dalam data, jadi belum ada perbandingan dengan tahun lepas. Lihat tab Perbandingan 2023 - 2025 untuk perkembangan antara tahun.</div>`;
+    hl = `<div class="notice" style="margin-top:14px">${y} ialah tahun pertama dalam data, jadi belum ada perbandingan dengan tahun lepas. Lihat tab ${esc(VIEWS.banding[0])} untuk perkembangan antara tahun.</div>`;
   }
   return `
   <section class="card">
@@ -671,7 +757,7 @@ function viewBanding(){
   <section class="card">
     <div class="card-h"><div><h2>Skor Mengikut Tahun</h2><p class="note">Setiap kumpulan ialah satu komponen. Bar yang semakin tinggi dari kiri ke kanan bermakna skor meningkat.</p></div><span class="hint-chip">Arahkan kursor</span></div>
     <div class="chart-scroll">${yearChart()}</div>
-    <div class="legend-inline"><span><i style="background:#9fb1dd"></i>2023</span><span><i style="background:#5b8cff"></i>2024</span><span><i style="background:#1fa85a"></i>2025</span></div>
+    <div class="legend-inline">${chartYears().map((yy,j) => `<span><i style="background:${yearColors()[j][0]}"></i>${yy}</span>`).join('')}</div>
   </section>
   ${hlUp || hlDown ? `<div class="grid g-half">${hlUp}${hlDown}</div>` : ''}
   <section class="card" style="margin-top:14px">
@@ -707,7 +793,7 @@ function viewButiran(){
 /* ---------- bina semua ---------- */
 function printHead(view){
   const sc = state.data.school;
-  const yrTxt = view === 'banding' ? '2023 - 2025' : state.year;
+  const yrTxt = view === 'banding' ? rangeLbl() : state.year;
   return `<div class="print-head"><small>Pejabat Pendidikan Daerah Tuaran • Dashboard Prestasi Sekolah</small><h2>${esc(VIEWS[view][0])}</h2><p>${esc(sc.nama)} (${esc(sc.kod)}) • Tahun ${yrTxt}</p></div>`;
 }
 function render(){
@@ -718,6 +804,7 @@ function render(){
   const topbar = `
     <header class="topbar">
       <div class="title">
+        ${state.role === 'admin' ? '<div class="adm-banner"><button type="button" class="back-btn" data-adm="list">← Senarai sekolah</button><span class="chip admin">Mod admin</span></div>' : ''}
         <h1><span id="vTitle"></span> <small id="vSub"></small></h1>
         <div class="school-line">
           <span class="name">${esc(sc.nama)}</span>
@@ -735,7 +822,7 @@ function render(){
     </header>`;
   const views = {overview:viewOverview(), komponen:viewKomponen(), banding:viewBanding(), butiran:viewButiran()};
   $('#dash').innerHTML = topbar + Object.keys(views).map(k => `<section class="view" data-view="${k}">${printHead(k)}${views[k]}</section>`).join('') +
-    `<p class="foot">Data: 2023 - 2025 • Sumber: Pejabat Pendidikan Daerah Tuaran</p>`;
+    `<p class="foot">Data: ${rangeLbl()} • Sumber: Pejabat Pendidikan Daerah Tuaran</p>`;
   applyThemeUI();
   setView(state.view, true);
   document.title = `${sc.nama} | Dashboard Prestasi Sekolah PPD Tuaran`;
@@ -791,6 +878,8 @@ document.addEventListener('keydown', e => { if(e.key === 'Escape'){ hideTip(); i
 document.addEventListener('click', e => {
   const th = e.target.closest('.theme-toggle');
   if(th){ setTheme(currentTheme() === 'dark' ? 'light' : 'dark'); if(tip.classList.contains('show')) showTip(th, mx, my); return; }
+  const adm = e.target.closest('[data-adm]');
+  if(adm && window.PPDT && window.PPDT.admin){ window.PPDT.admin.show(adm.dataset.adm); return; }
   const nav = e.target.closest('.nav-link');
   if(nav){ setView(nav.dataset.view); return; }
   if(e.target.closest('#printBtn')){ openPrint(); return; }
@@ -801,7 +890,7 @@ document.addEventListener('change', e => {
 });
 
 /* ---------- cetak ---------- */
-const PRINT_LIST = [['overview','Gambaran Keseluruhan'],['komponen','Skor Komponen'],['banding','Perbandingan 2023 - 2025'],['butiran','Butiran Skor']];
+const printList = () => ['overview','komponen','banding','butiran'].map(v => [v, VIEWS[v][0]]);
 const pm = $('#printModal');
 const pickedViews = () => $$('#pmOpts input[data-v]').filter(b => b.checked).map(b => b.dataset.v);
 function renderPreview(){
@@ -826,7 +915,7 @@ function syncAll(){
 function openPrint(){
   $('#pmYear').textContent = state.year;
   $('#pmOpts').innerHTML = `<label class="opt all"><input type="checkbox" id="pmAll"> Pilih semua</label>` +
-    PRINT_LIST.map(([v,name]) => `<label class="opt"><input type="checkbox" data-v="${v}" ${v===state.view?'checked':''}> ${name}${v===state.view?'<small>Semasa</small>':''}</label>`).join('');
+    printList().map(([v,name]) => `<label class="opt"><input type="checkbox" data-v="${v}" ${v===state.view?'checked':''}> ${name}${v===state.view?'<small>Semasa</small>':''}</label>`).join('');
   pm.classList.remove('hidden'); syncAll();
   $('#pmOpts input[data-v]:checked, #pmAll').focus();
 }
@@ -849,26 +938,60 @@ $('#pmGo').addEventListener('click', () => {
   setTimeout(() => window.print(), 80);
 });
 
-/* ---------- login ---------- */
-const form = $('#loginForm'), inp = $('#kod'), err = $('#kodErr'), btn = $('#kodBtn');
-async function load(kod, remember){
+/* ---------- login dan mod ---------- */
+const form = $('#loginForm'), inp = $('#kod'), err = $('#kodErr'), btn = $('#kodBtn'), app = $('#app');
+async function fetchSchool(kod){
   const res = await fetch('/api/school', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({kod})});
   let body = {};
   try { body = await res.json(); } catch(e) {}
   if(!res.ok) throw new Error(body.error || 'Tidak dapat mendapatkan data. Cuba lagi sebentar.');
-  if(remember) sessionStorage.setItem(STORE_KEY, kod);
-  state.data = body; state.year = body.latest; state.view = 'overview';
-  render();
-  $('#login').classList.add('hidden');
-  $('#app').classList.remove('hidden');
-  window.scrollTo({top:0});
+  return body;
+}
+function setMode(m){
+  state.mode = m; app.dataset.mode = m;
+  $('#dash').classList.toggle('hidden', m !== 'school');
+  $('#adminHome').classList.toggle('hidden', m !== 'list');
+  $('#adminUpload').classList.toggle('hidden', m !== 'upload');
+  $$('.adm-link').forEach(b => b.classList.toggle('active', b.dataset.adm === m));
+  $$('.nav-link').forEach(b => b.classList.toggle('active', m === 'school' && b.dataset.view === state.view));
+  hideTip(); window.scrollTo({top:0});
+}
+function showApp(role){ app.dataset.role = role; $('#login').classList.add('hidden'); app.classList.remove('hidden'); }
+function openSchoolData(body){
+  state.data = body;
+  YEARS = body.allYears && body.allYears.length ? body.allYears : Object.keys(body.years).sort();
+  VIEWS.banding[0] = 'Perbandingan ' + rangeLbl();
+  $('#navBandingTxt').textContent = VIEWS.banding[0];
+  state.year = body.latest; state.view = 'overview';
+  render(); setMode('school');
+}
+async function openSchool(kod){
+  const body = await fetchSchool(kod);
+  if(body.role !== 'school') throw new Error('Kod sekolah tidak sah.');
+  openSchoolData(body);
+}
+async function login(kod, remember){
+  const body = await fetchSchool(kod);
+  if(body.role === 'admin'){
+    if(!window.PPDT.admin) throw new Error('Modul admin tidak dapat dimuatkan. Muat semula halaman.');
+    state.role = 'admin'; state.adminCode = kod;
+    await window.PPDT.admin.enter();
+    if(remember) sessionStorage.setItem(STORE_KEY, kod);
+    showApp('admin'); setMode('list');
+  } else {
+    state.role = 'school'; state.adminCode = null;
+    if(remember) sessionStorage.setItem(STORE_KEY, kod);
+    openSchoolData(body); showApp('school');
+  }
 }
 function logout(){
   sessionStorage.removeItem(STORE_KEY);
   cleanupPrint(); closePrint(); hideTip();
-  $('#app').classList.add('hidden');
+  app.classList.add('hidden');
   $('#login').classList.remove('hidden');
-  $('#dash').innerHTML = ''; state.data = null;
+  $('#dash').innerHTML = ''; $('#adminHome').innerHTML = ''; $('#adminUpload').innerHTML = '';
+  state.data = null; state.role = null; state.adminCode = null; YEARS = [];
+  if(window.PPDT.admin) window.PPDT.admin.reset();
   document.title = 'Dashboard Prestasi Sekolah | PPD Tuaran';
   inp.value = ''; err.textContent = ''; inp.removeAttribute('aria-invalid');
   inp.focus();
@@ -880,15 +1003,19 @@ form.addEventListener('submit', async e => {
   err.textContent = ''; inp.removeAttribute('aria-invalid');
   if(!kod){ err.textContent = 'Masukkan kod sekolah anda.'; inp.setAttribute('aria-invalid','true'); inp.focus(); return; }
   btn.disabled = true; btn.textContent = 'Menyemak kod…';
-  try { await load(kod, true); }
+  try { await login(kod, true); }
   catch(ex){ err.textContent = ex.message; inp.setAttribute('aria-invalid','true'); inp.focus(); inp.select(); }
   finally { btn.disabled = false; btn.textContent = 'Masuk'; }
 });
 
+/* jambatan untuk admin.js */
+window.PPDT = {$, $$, esc, isNum, fmt, state, THEME_BTN, applyThemeUI, setMode, openSchool};
+
 const saved = sessionStorage.getItem(STORE_KEY);
-if(saved){ load(saved, false).catch(() => { sessionStorage.removeItem(STORE_KEY); }); }
+if(saved){ window.addEventListener('load', () => login(saved, false).catch(() => { sessionStorage.removeItem(STORE_KEY); })); }
 else { inp.focus(); }
 })();
 </script>
+<script src="/admin.js"></script>
 </body>
 </html>
