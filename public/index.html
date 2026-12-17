@@ -241,6 +241,11 @@ th button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:5p
 th button:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:4px}
 table.st tbody td:first-child{white-space:normal;min-width:230px}
 table.st tbody td:first-child small{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-top:1px}
+.col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.insights{list-style:none;margin-top:10px;display:flex;flex-direction:column;gap:9px}
+.insights li{display:flex;align-items:flex-start;gap:12px;font-size:13.5px;line-height:1.55}
+.insights .ib{flex:none;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;font-size:11px;font-weight:800;color:#fff;background:#64748b;margin-top:1px}
+.insights .ib.up{background:#22c55e} .insights .ib.down{background:#ef4444} .insights .ib.warn{background:#f59e0b} .insights .ib.info{background:#3b82f6}
 .mv-box{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
 .mv-list{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .mv-list button{border:1px solid var(--line);background:var(--soft);color:var(--ink);font-size:11.5px;font-weight:700;border-radius:99px;padding:4px 10px;cursor:pointer}

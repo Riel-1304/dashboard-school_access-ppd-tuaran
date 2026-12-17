@@ -336,13 +336,6 @@
     { k: 'pengurusanKami', name: 'Skor Pengurusan Kami', short: ['Pengurusan', 'Kami'], grad: ['#0e7fa8', '#22d3ee'] },
   ];
   const SM = Object.fromEntries(SMET.map((m) => [m.k, m]));
-  const YPAL = {
-    1: [['#1fa85a', '#4ade80']],
-    2: [['#5b8cff', '#8fb0ff'], ['#1fa85a', '#4ade80']],
-    3: [['#9fb1dd', '#c3d0ee'], ['#5b8cff', '#8fb0ff'], ['#1fa85a', '#4ade80']],
-    4: [['#c6d2ee', '#e0e8f8'], ['#9fb1dd', '#c3d0ee'], ['#5b8cff', '#8fb0ff'], ['#1fa85a', '#4ade80']],
-    5: [['#dbe4f6', '#eef2fb'], ['#c6d2ee', '#e0e8f8'], ['#9fb1dd', '#c3d0ee'], ['#5b8cff', '#8fb0ff'], ['#1fa85a', '#4ade80']],
-  };
   const TARAF_RANK = { 'PERLU TINDAKAN SEGERA': 0, 'SEDERHANA': 1, 'BAIK K3': 2, 'BAIK': 2.5, 'BAIK K2': 3, 'BAIK K1': 4, 'CEMERLANG K2': 5, 'CEMERLANG': 5, 'CEMERLANG K1': 6 };
   const SICON = {
     school: '<path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/>',
@@ -353,7 +346,7 @@
   };
   const kicon = (n, c) => `<svg viewBox="0 0 24 24" stroke="${c}" aria-hidden="true">${SICON[n]}</svg>`;
 
-  Object.assign(S, { all: null, sy: '', sj: '', metric: 'std5', sort: { k: 'std5', dir: -1 } });
+  Object.assign(S, { all: null, sy: '', sj: '', metric: 'std5', sort: { k: 'nama', dir: 1 } });
 
   const numv = (s, y, k) => { const d = s.years && s.years[y]; const v = d ? d[k] : null; return isNum(v) ? v : null; };
   const mean = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
@@ -364,68 +357,74 @@
   const avgOf = (list, y, k) => mean(list.map((s) => numv(s, y, k)).filter(isNum));
   const tarafOf = (s, y) => (s.years[y] ? s.years[y].taraf : null);
 
-  /* carta: taburan taraf mengikut tahun (bar bertindan) */
+  /* taraf dikumpul kepada 4 peringkat supaya mudah dibaca */
+  const BANDS = [
+    { label: 'Cemerlang', color: '#16a34a', match: (t) => t.startsWith('CEMERLANG') },
+    { label: 'Baik', color: '#2563eb', match: (t) => t.startsWith('BAIK') },
+    { label: 'Sederhana', color: '#f59e0b', match: (t) => t === 'SEDERHANA' },
+    { label: 'Perlu Tindakan Segera', color: '#dc2626', match: (t) => t === 'PERLU TINDAKAN SEGERA' },
+    { label: 'Lain-lain', color: '#94a3b8', match: () => true },
+  ];
+  const bandOf = (t) => (t ? BANDS.find((b) => b.match(t)) : null);
+
+  function tarafRows(list) {
+    return S.meta.years.map((y) => {
+      const withY = list.filter((s) => tarafOf(s, y));
+      const segs = BANDS.map((b) => {
+        const mem = withY.filter((s) => bandOf(tarafOf(s, y)) === b), det = {};
+        mem.forEach((s) => { const t = tarafOf(s, y); det[t] = (det[t] || 0) + 1; });
+        return { b, n: mem.length, det };
+      }).filter((x) => x.n);
+      return { y, total: withY.length, segs };
+    }).filter((r) => r.total);
+  }
   function tarafChart(list) {
-    const yrs = S.meta.years;
-    const present = TARAF_ORDER.filter((t) => list.some((s) => yrs.some((y) => tarafOf(s, y) === t)));
-    const order = present.slice().reverse(); // bawah = paling rendah
-    const totals = yrs.map((y) => list.filter((s) => s.years[y]).length);
-    const max = Math.max(...totals, 1), yMax = Math.ceil(max / 10) * 10, step = yMax > 40 ? 20 : 10;
-    const W = 560, H = 300, L = 40, R = 10, T = 20, B = 42, pw = W - L - R, ph = H - T - B, slot = pw / yrs.length, bw = Math.min(74, slot * 0.6);
-    const yy = (v) => T + ph - (v / yMax) * ph;
+    const rows = tarafRows(list);
+    if (!rows.length) return '<div class="empty">Tiada data taraf.</div>';
+    const W = 640, labelW = 50, bx = labelW + 12, bw = W - bx - 6, rh = 54, H = rows.length * rh + 4;
     let g = '';
-    for (let t = 0; t <= yMax; t += step) g += `<line class="g-line" x1="${L}" x2="${W - R}" y1="${yy(t)}" y2="${yy(t)}"/><text class="g-ax" x="${L - 8}" y="${yy(t)}" text-anchor="end" dominant-baseline="central" font-size="10.5" font-weight="600">${t}</text>`;
-    yrs.forEach((y, i) => {
-      const cx = L + slot * i + slot / 2; let acc = 0;
-      order.forEach((t) => {
-        const n = list.filter((s) => tarafOf(s, y) === t).length; if (!n) return;
-        const y0 = yy(acc), y1 = yy(acc + n), h = y0 - y1;
-        const tip = [`${nice(t)} • ${y}`, `${n} sekolah (${(n / totals[i] * 100).toFixed(1)}% daripada ${totals[i]})`].join('|');
-        g += `<rect x="${cx - bw / 2}" y="${y1}" width="${bw}" height="${Math.max(h - 1, 1)}" rx="3" fill="${TARAF_COLOR[t] || '#64748b'}" data-tip="${esc(tip)}"/>`;
-        if (h >= 15) g += `<text x="${cx}" y="${y1 + h / 2}" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="800" fill="#fff" pointer-events="none">${n}</text>`;
-        acc += n;
+    rows.forEach((r, i) => {
+      const yy = 4 + i * rh; let x = bx;
+      g += `<text x="${labelW}" y="${yy + 20}" text-anchor="end" dominant-baseline="central" font-size="14" font-weight="800" ${r.y === S.sy ? 'style="fill:#2f6bff"' : 'class="g-lab"'}>${r.y}</text>`;
+      r.segs.forEach((sg) => {
+        const w = bw * sg.n / r.total, pct = sg.n / r.total * 100;
+        const det = Object.keys(sg.det).sort().map((t) => `${nice(t)}: ${sg.det[t]}`);
+        const tip = [`${sg.b.label} • ${r.y}`, `${sg.n} sekolah (${pct.toFixed(1)}% daripada ${r.total})`, ...(det.length > 1 ? det : [])].join('|');
+        g += `<rect x="${x}" y="${yy}" width="${Math.max(w - 2, 1)}" height="40" rx="7" fill="${sg.b.color}" data-tip="${esc(tip)}"/>`;
+        if (w >= 92) g += `<text x="${x + w / 2 - 1}" y="${yy + 20}" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="800" fill="#fff" pointer-events="none">${sg.n} (${pct.toFixed(0)}%)</text>`;
+        else if (w >= 26) g += `<text x="${x + w / 2 - 1}" y="${yy + 20}" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="800" fill="#fff" pointer-events="none">${sg.n}</text>`;
+        x += w;
       });
-      g += `<text class="g-lab" x="${cx}" y="${H - B + 24}" text-anchor="middle" font-size="12.5" font-weight="800" ${y === S.sy ? 'style="fill:#2f6bff"' : ''}>${y}</text>`;
     });
-    const legend = present.map((t) => `<span><i style="background:${TARAF_COLOR[t] || '#64748b'}"></i>${esc(nice(t))}</span>`).join('');
-    return `<div class="chart-scroll"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bilangan sekolah mengikut taraf bagi setiap tahun">${g}</svg></div><div class="legend-inline">${legend}</div>`;
+    const used = BANDS.filter((b) => rows.some((r) => r.segs.some((s) => s.b === b)));
+    return `<div class="chart-scroll"><svg viewBox="0 0 ${W} ${H}" style="min-width:460px" role="img" aria-label="Bilangan sekolah mengikut peringkat taraf bagi setiap tahun">${g}</svg></div>
+      <div class="legend-inline">${used.map((b) => `<span><i style="background:${b.color}"></i>${b.label}</span>`).join('')}</div>`;
   }
 
-  /* carta: purata skor mengikut komponen bagi setiap tahun */
-  function avgChart(list) {
-    const cy = S.meta.years.slice(-5), pal = YPAL[cy.length] || YPAL[1], n = cy.length;
-    const W = 720, H = 320, L = 40, R = 10, T = 22, B = 58, pw = W - L - R, ph = H - T - B, nm = SMET.length, slot = pw / nm;
-    const yy = (v) => T + ph - (v / 100) * ph;
-    let g = '', defs = '';
-    cy.forEach((y, j) => { defs += `<linearGradient id="sa${y}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${pal[j][1]}"/><stop offset="1" stop-color="${pal[j][0]}"/></linearGradient>`; });
-    for (let t = 0; t <= 100; t += 20) g += `<line class="g-line" x1="${L}" x2="${W - R}" y1="${yy(t)}" y2="${yy(t)}"/><text class="g-ax" x="${L - 8}" y="${yy(t)}" text-anchor="end" dominant-baseline="central" font-size="10.5" font-weight="600">${t}</text>`;
-    SMET.forEach((m, i) => {
-      const cx = L + slot * i + slot / 2, gp = 3, bw = Math.min(21, (slot - 14 - (n - 1) * gp) / n), tot = n * bw + (n - 1) * gp, x0 = cx - tot / 2;
-      const vals = cy.map((y) => avgOf(list, y, m.k));
-      vals.forEach((v, j) => {
-        const bx = x0 + j * (bw + gp);
-        if (isNum(v)) { const h = Math.max(ph * v / 100, 2); g += `<rect x="${bx}" y="${T + ph - h}" width="${bw}" height="${h}" rx="4" fill="url(#sa${cy[j]})"/><text class="g-val" x="${bx + bw / 2}" y="${T + ph - h - 5}" text-anchor="middle" font-size="${n > 3 ? 8.5 : 9.5}" font-weight="800">${v.toFixed(1)}</text>`; }
-        else g += `<text class="g-ax" x="${bx + bw / 2}" y="${T + ph - 6}" text-anchor="middle" font-size="9.5" font-weight="700">–</text>`;
-      });
-      const have = vals.map((v, j) => [cy[j], v]).filter((x) => isNum(x[1]));
-      const d = have.length > 1 ? have[have.length - 1][1] - have[0][1] : null;
-      const tip = [m.name, ...cy.map((y, j) => `${y}: ${isNum(vals[j]) ? vals[j].toFixed(2) : 'tiada data'}`), isNum(d) ? `Perubahan ${have[0][0]} ke ${have[have.length - 1][0]}: ${sgn(d)} mata` : ''].filter(Boolean).join('|');
-      g += `<rect class="hit" x="${L + slot * i + 2}" y="${T - 14}" width="${slot - 4}" height="${ph + 14}" rx="8" tabindex="0" data-tip="${esc(tip)}"/>`;
-      m.short.forEach((ln, k) => { g += `<text class="g-lab" x="${cx}" y="${T + ph + 20 + k * 14}" text-anchor="middle" font-size="11" font-weight="600">${esc(ln)}</text>`; });
-    });
-    const legend = cy.map((y, j) => `<span><i style="background:${pal[j][0]}"></i>${y}</span>`).join('');
-    return `<div class="chart-scroll"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Purata skor mengikut komponen bagi setiap tahun"><defs>${defs}</defs>${g}</svg></div><div class="legend-inline">${legend}</div>`;
+  /* purata setiap komponen: panjang bar = tahun ini, garis hitam = tahun lepas */
+  function componentRows(list, y, py) {
+    const meterHtml = (v, ref) => `<div class="cmp wide"><div class="fill" style="width:${Math.max(0, Math.min(100, v))}%;background:linear-gradient(90deg,#3b82f6,#6a4dff)"></div>${isNum(ref) ? `<div class="avg" style="left:calc(${Math.max(0, Math.min(100, ref))}% - 1px)"></div>` : ''}</div>`;
+    return SMET.map((m) => {
+      const a = avgOf(list, y, m.k); if (!isNum(a)) return '';
+      const b = py ? avgOf(list, py, m.k) : null, d = isNum(b) ? a - b : null;
+      const hist = S.meta.years.map((yy) => { const v = avgOf(list, yy, m.k); return isNum(v) ? `${yy}: ${v.toFixed(1)}` : null; }).filter(Boolean).join(' • ');
+      const tip = [m.name, ...S.meta.years.map((yy) => { const v = avgOf(list, yy, m.k); return `${yy}: ${isNum(v) ? v.toFixed(2) : 'tiada data'}`; })].join('|');
+      return `<div class="mrow" data-tip="${esc(tip)}"><div class="mtop"><b>${esc(m.name)}</b><span>${a.toFixed(1)}${isNum(d) ? `<em class="${d >= 0 ? 'up' : 'down'}">${d >= 0 ? '▲' : '▼'} ${Math.abs(d).toFixed(2)}</em>` : ''}</span></div>${meterHtml(a, b)}<small>${esc(hist)}</small></div>`;
+    }).join('');
   }
 
   /* carta: berapa banyak sekolah meningkat / kekal / menurun */
-  function progressChart(list, y, py) {
-    const rows = SMET.map((m) => {
+  function progressRows(list, y, py) {
+    return SMET.map((m) => {
       let up = 0, same = 0, down = 0;
       list.forEach((s) => { const a = numv(s, y, m.k), b = numv(s, py, m.k); if (a === null || b === null) return; const d = a - b; if (d > 0.004) up++; else if (d < -0.004) down++; else same++; });
       return { m, up, same, down, n: up + same + down };
     }).filter((r) => r.n);
+  }
+  function progressChart(list, y, py) {
+    const rows = progressRows(list, y, py);
     if (!rows.length) return '<div class="empty">Tiada data untuk dibandingkan.</div>';
-    const W = 640, labelW = 160, bx = labelW + 12, bwAll = W - bx - 8, rh = 36, H = rows.length * rh + 6;
+    const W = 700, labelW = 150, bx = labelW + 12, rightW = 78, bwAll = W - bx - rightW - 8, rh = 36, H = rows.length * rh + 6;
     let g = '';
     rows.forEach((r, i) => {
       const yy = 6 + i * rh; let x = bx;
@@ -438,8 +437,9 @@
         if (w >= 26) g += `<text x="${x + w / 2}" y="${yy + 14}" text-anchor="middle" dominant-baseline="central" font-size="11.5" font-weight="800" fill="#fff" pointer-events="none">${n}</text>`;
         x += w;
       });
+      g += `<text class="g-val" x="${W - 2}" y="${yy + 14}" text-anchor="end" dominant-baseline="central" font-size="12.5" font-weight="800">${Math.round(r.up / r.n * 100)}% naik</text>`;
     });
-    return `<div class="chart-scroll"><svg viewBox="0 0 ${W} ${H}" style="min-width:520px" role="img" aria-label="Bilangan sekolah yang meningkat, kekal atau menurun">${g}</svg></div>
+    return `<div class="chart-scroll"><svg viewBox="0 0 ${W} ${H}" style="min-width:440px" role="img" aria-label="Bilangan sekolah yang meningkat, kekal atau menurun">${g}</svg></div>
       <div class="legend-inline"><span><i style="background:#22c55e"></i>Meningkat</span><span><i style="background:#94a3b8"></i>Kekal</span><span><i style="background:#f59e0b"></i>Menurun</span></div>`;
   }
 
@@ -459,32 +459,9 @@
         <div class="stat"><span>Taraf turun</span><b class="${down.length ? 'down' : ''}">${down.length}</b><span>sekolah</span></div>
       </div>
       ${up.length ? `<div class="mv-h">Sekolah yang tarafnya naik</div>${chips(up)}` : ''}
-      ${down.length ? `<div class="mv-h">Sekolah yang tarafnya turun (perlu perhatian)</div>${chips(down)}` : ''}`;
+      ${down.length ? `<div class="mv-h">Sekolah yang tarafnya turun</div>${chips(down)}` : ''}`;
   }
   const shortName = (n) => String(n).replace(/^SEKOLAH MENENGAH KEBANGSAAN /, 'SMK ').replace(/^SEKOLAH KEBANGSAAN /, 'SK ').replace(/^SEKOLAH JENIS KEBANGSAAN \(CINA\) /, 'SJK(C) ').replace(/^SEKOLAH JENIS KEBANGSAAN \(TAMIL\) /, 'SJK(T) ');
-
-  /* carta: semua sekolah mengikut satu komponen */
-  function allChart(list, y, py, mk) {
-    const rows = list.map((s) => ({ s, v: numv(s, y, mk) })).filter((r) => r.v !== null).sort((a, b) => b.v - a.v);
-    if (!rows.length) return '<div class="empty">Tiada data bagi komponen ini pada tahun yang dipilih.</div>';
-    const avg = mean(rows.map((r) => r.v));
-    const W = 960, H = 320, L = 40, R = 14, T = 22, B = 26, pw = W - L - R, ph = H - T - B, n = rows.length, cw = pw / n;
-    const yy = (v) => T + ph - (v / 100) * ph;
-    let g = '';
-    for (let t = 0; t <= 100; t += 20) g += `<line class="g-line" x1="${L}" x2="${W - R}" y1="${yy(t)}" y2="${yy(t)}"/><text class="g-ax" x="${L - 8}" y="${yy(t)}" text-anchor="end" dominant-baseline="central" font-size="10.5" font-weight="600">${t}</text>`;
-    rows.forEach((r, i) => {
-      const x = L + i * cw, h = Math.max(ph * r.v / 100, 1.5), t = tarafOf(r.s, y);
-      const pv = py ? numv(r.s, py, mk) : null;
-      const tip = [shortName(r.s.nama), `${r.s.kod} • ${r.s.jenis || ''}`, `Skor ${y}: ${r.v.toFixed(2)}`, isNum(pv) ? `Perubahan vs ${py}: ${sgn(r.v - pv)}` : '', t ? `Taraf: ${nice(t)}` : '', `Nombor ${i + 1} daripada ${n}`, 'Klik untuk buka dashboard'].filter(Boolean).join('|');
-      g += `<rect x="${x + 0.6}" y="${T + ph - h}" width="${Math.max(cw - 1.2, 1)}" height="${h}" rx="1.5" fill="${TARAF_COLOR[t] || '#64748b'}"/>`;
-      g += `<rect class="hit" x="${x}" y="${T - 6}" width="${cw}" height="${ph + 6}" data-open="${esc(r.s.kod)}" data-tip="${esc(tip)}"/>`;
-    });
-    g += `<line x1="${L}" x2="${W - R}" y1="${yy(avg)}" y2="${yy(avg)}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="5 4" pointer-events="none"/><text class="g-val" x="${W - R}" y="${yy(avg) - 6}" text-anchor="end" font-size="11" font-weight="800" pointer-events="none">Purata ${avg.toFixed(1)}</text>`;
-    g += `<text class="g-ax" x="${L}" y="${H - 6}" font-size="10.5" font-weight="700">Skor tertinggi</text><text class="g-ax" x="${W - R}" y="${H - 6}" text-anchor="end" font-size="10.5" font-weight="700">Skor terendah</text>`;
-    const used = [...new Set(rows.map((r) => tarafOf(r.s, y)).filter(Boolean))].sort((a, b) => (TARAF_RANK[b] ?? -1) - (TARAF_RANK[a] ?? -1));
-    return `<div class="chart-scroll"><svg viewBox="0 0 ${W} ${H}" style="min-width:680px;max-width:100%" role="img" aria-label="Skor semua sekolah disusun dari tertinggi ke terendah">${g}</svg></div>
-      <div class="legend-inline">${used.map((t) => `<span><i style="background:${TARAF_COLOR[t] || '#64748b'}"></i>${esc(nice(t))}</span>`).join('')}</div>`;
-  }
 
   /* jadual semua sekolah */
   const TCOLS = [
@@ -536,29 +513,58 @@
     </section>`;
   }
 
+  /* rumusan dalam ayat biasa */
+  function insights(list, y, py) {
+    const out = [];
+    const a1 = avgOf(list, y, 'std5'), a0 = py ? avgOf(list, py, 'std5') : null;
+    if (isNum(a1)) out.push(isNum(a0)
+      ? [a1 >= a0 ? 'up' : 'down', `Purata Standard 5 ${a1 >= a0 ? 'naik' : 'turun'} daripada <b>${a0.toFixed(1)}</b> (${py}) kepada <b>${a1.toFixed(1)}</b> (${y}), iaitu ${sgn(a1 - a0)} mata.`]
+      : ['info', `Purata Standard 5 ialah <b>${a1.toFixed(1)}</b> (${y}).`]);
+    if (py) {
+      let both = 0, up = 0;
+      list.forEach((s) => { const a = numv(s, y, 'std5'), b = numv(s, py, 'std5'); if (a !== null && b !== null) { both++; if (a > b) up++; } });
+      if (both) out.push(['up', `<b>${up} daripada ${both} sekolah</b> (${Math.round(up / both * 100)}%) meningkat dalam Standard 5 berbanding ${py}.`]);
+    }
+    const cem = S.meta.years.map((yy) => [yy, list.filter((s) => String(tarafOf(s, yy) || '').startsWith('CEMERLANG')).length, list.filter((s) => tarafOf(s, yy)).length]).filter((x) => x[2]);
+    if (cem.length > 1) out.push(['up', `Bilangan sekolah Cemerlang: ${cem.map((x) => `<b>${x[1]}</b> (${x[0]})`).join(' → ')}.`]);
+    if (py) {
+      let up = 0, same = 0, down = 0;
+      list.forEach((s) => { const a = tarafOf(s, y), b = tarafOf(s, py); if (!(a in TARAF_RANK) || !(b in TARAF_RANK)) return; TARAF_RANK[a] > TARAF_RANK[b] ? up++ : TARAF_RANK[a] < TARAF_RANK[b] ? down++ : same++; });
+      if (up + same + down) out.push(['info', `Berbanding ${py}: <b>${up}</b> sekolah naik taraf, <b>${same}</b> kekal dan <b>${down}</b> turun.`]);
+      const worst = progressRows(list, y, py).sort((p, q) => q.down / q.n - p.down / p.n)[0];
+      if (worst && worst.down) out.push(['warn', `Komponen yang paling ramai sekolah mengalami penurunan: <b>${esc(worst.m.name)}</b> (${worst.down} sekolah). Ini boleh menjadi fokus sokongan PPD.`]);
+    }
+    const ico = { up: '▲', down: '▼', warn: '!', info: '•' };
+    return `<ul class="insights">${out.map(([k, t]) => `<li><span class="ib ${k}">${ico[k]}</span><span>${t}</span></li>`).join('')}</ul>`;
+  }
+
   function renderStatsBody() {
     const y = S.sy, py = prevYear(y), list = pool();
-    const mOpts = SMET.map((m) => `<option value="${m.k}" ${m.k === S.metric ? 'selected' : ''}>${esc(m.name)}</option>`).join('');
+    const withY = list.filter((s) => s.years[y]).length;
     const prog = py
-      ? `<div class="grid g-ov">
-          <section class="card"><div class="card-h"><div><h2>Perkembangan Berbanding ${py}</h2><p class="note">Bilangan sekolah yang skornya meningkat, kekal atau menurun bagi setiap komponen.</p></div><span class="hint-chip">Arahkan kursor</span></div>${progressChart(list, y, py)}</section>
-          <section class="card"><div class="card-h"><div><h2>Pergerakan Taraf</h2><p class="note">Taraf ${y} berbanding taraf ${py}.</p></div></div>${movement(list, y, py)}</section>
-        </div>`
-      : `<div class="notice" style="margin-top:14px">${y} ialah tahun pertama dalam data, jadi belum ada perbandingan dengan tahun lepas.</div>`;
+      ? `<section class="card"><div class="card-h"><div><h2>Perkembangan Berbanding ${py}</h2><p class="note">Setiap baris ialah satu komponen. Hijau = sekolah yang skornya meningkat.</p></div><span class="hint-chip">Arahkan kursor</span></div>${progressChart(list, y, py)}</section>`
+      : `<div class="notice">${y} ialah tahun pertama dalam data, jadi belum ada perbandingan dengan tahun lepas.</div>`;
+    const move = py
+      ? `<section class="card"><div class="card-h"><div><h2>Pergerakan Taraf</h2><p class="note">Taraf ${y} berbanding taraf ${py}. Klik nama sekolah untuk membuka dashboardnya.</p></div></div>${movement(list, y, py)}</section>`
+      : '';
     $('#statsBody').innerHTML = `
       ${statsKpis(list, y, py)}
-      <div class="grid g-half">
-        <section class="card"><div class="card-h"><div><h2>Taburan Taraf</h2><p class="note">Bilangan sekolah bagi setiap taraf, mengikut tahun.</p></div><span class="hint-chip">Arahkan kursor</span></div>${tarafChart(list)}</section>
-        <section class="card"><div class="card-h"><div><h2>Purata Skor Mengikut Komponen</h2><p class="note">Purata ${list.length} sekolah bagi setiap tahun.</p></div><span class="hint-chip">Arahkan kursor</span></div>${avgChart(list)}</section>
-      </div>
-      ${prog}
       <section class="card" style="margin-top:14px">
-        <div class="card-h"><div><h2>Semua Sekolah ${y}</h2><p class="note">Satu bar mewakili satu sekolah, warna mengikut taraf. Klik bar untuk membuka dashboard sekolah itu.</p></div>
-          <label class="sel-inline">Komponen <select id="sMetric" aria-label="Pilih komponen">${mOpts}</select></label></div>
-        <div id="allChart">${allChart(list, y, py, S.metric)}</div>
+        <div class="card-h"><div><h2>Rumusan ${y}</h2><p class="note">Ringkasan prestasi ${withY} sekolah dalam ayat mudah.</p></div></div>
+        ${insights(list, y, py)}
       </section>
+      <div class="grid g-half">
+        <div class="col">
+          <section class="card"><div class="card-h"><div><h2>Taburan Taraf</h2><p class="note">Berapa sekolah pada setiap peringkat taraf, bagi setiap tahun.</p></div><span class="hint-chip">Arahkan kursor</span></div>${tarafChart(list)}</section>
+          ${move}
+        </div>
+        <div class="col">
+          <section class="card"><div class="card-h"><div><h2>Purata Skor Mengikut Komponen</h2><p class="note">Panjang bar ialah purata ${y}. Garis hitam ialah purata ${py || 'tahun lepas'}${py ? '' : ' (tiada data)'}.</p></div><span class="hint-chip">Arahkan kursor</span></div><div style="margin-top:6px">${componentRows(list, y, py)}</div></section>
+          ${prog}
+        </div>
+      </div>
       <section class="card" style="margin-top:14px">
-        <div class="card-h"><div><h2>Jadual Semua Sekolah ${y}</h2><p class="note">Klik tajuk lajur untuk menyusun. Klik baris untuk membuka dashboard sekolah.</p></div></div>
+        <div class="card-h"><div><h2>Jadual Semua Sekolah ${y}</h2><p class="note">Disusun mengikut nama. Klik tajuk lajur untuk menyusun semula, atau klik baris untuk membuka dashboard sekolah.</p></div></div>
         <div id="allTable">${tableHTML(list, y, py)}</div>
       </section>`;
   }
@@ -593,7 +599,6 @@
     box.addEventListener('change', (e) => {
       if (e.target.id === 'sYear') { S.sy = e.target.value; renderStatsBody(); }
       else if (e.target.id === 'sJenis') { S.sj = e.target.value; renderStatsBody(); }
-      else if (e.target.id === 'sMetric') { S.metric = e.target.value; $('#allChart').innerHTML = allChart(pool(), S.sy, prevYear(S.sy), S.metric); }
     });
     box.addEventListener('click', async (e) => {
       const sb = e.target.closest('[data-sort]');
