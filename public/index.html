@@ -136,7 +136,7 @@ html[data-theme="dark"] .theme-toggle .moon{background:linear-gradient(135deg,#6
 .g-ov{grid-template-columns:1.5fr 1fr}
 .g-half{grid-template-columns:1fr 1fr}
 .card{background:var(--card);border-radius:var(--radius);padding:18px 18px 16px;box-shadow:var(--shadow);min-width:0;transition:background .2s}
-.card-h{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.card-h{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .card h2{font-size:13px;font-weight:800;letter-spacing:.03em;text-transform:uppercase}
 .card .note{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5}
 .hint-chip{flex:none;font-size:11px;font-weight:700;color:var(--soft-chip-ink);background:var(--soft-chip-bg);padding:4px 11px;border-radius:99px;white-space:nowrap}
@@ -236,6 +236,18 @@ table.adm tbody td:nth-child(2){white-space:normal;min-width:240px}
 tr.clickable{cursor:pointer}
 tr.clickable:hover td{background:var(--hover)}
 .btn-open{border:0;border-radius:10px;height:32px;padding:0 16px;font-size:12.5px;font-weight:700;color:#fff;cursor:pointer;background:linear-gradient(135deg,#2f6bff,#6a4dff)}
+.legend-inline{flex-wrap:wrap}
+th button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:5px;font-weight:700;font-size:11.5px;white-space:nowrap}
+th button:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:4px}
+table.st tbody td:first-child{white-space:normal;min-width:230px}
+table.st tbody td:first-child small{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-top:1px}
+.mv-box{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.mv-list{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.mv-list button{border:1px solid var(--line);background:var(--soft);color:var(--ink);font-size:11.5px;font-weight:700;border-radius:99px;padding:4px 10px;cursor:pointer}
+.mv-list button:hover{border-color:var(--blue);color:var(--blue)}
+.mv-h{margin-top:14px;font-size:12px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;color:var(--muted)}
+.sel-inline{max-width:100%;min-width:0;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--muted)}
+.sel-inline select{max-width:240px;min-width:0;height:36px;border-radius:10px;border:1.5px solid var(--line);background:var(--soft);color:var(--ink);font-size:13px;font-weight:700;padding:0 10px;cursor:pointer}
 .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:14px}
 .stat{background:var(--soft);border-radius:12px;padding:12px 14px}
 .stat span{display:block;font-size:11.5px;color:var(--muted);font-weight:700}
@@ -415,6 +427,10 @@ tr.clickable:hover td{background:var(--hover)}
           <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
           Senarai Sekolah
         </button>
+        <button type="button" class="adm-link" data-adm="stats">
+          <svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg>
+          Statistik Keseluruhan
+        </button>
         <button type="button" class="adm-link" data-adm="upload">
           <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
           Muat Naik Data
@@ -450,6 +466,7 @@ tr.clickable:hover td{background:var(--hover)}
   <main class="main" id="top">
     <div id="dash"></div>
     <div id="adminHome" class="hidden"></div>
+    <div id="adminStats" class="hidden"></div>
     <div id="adminUpload" class="hidden"></div>
   </main>
 </div>
@@ -499,7 +516,7 @@ MET.peningkatan = {k:'peningkatan', name:'% Peningkatan Kemenjadian Murid', unit
 
 const TARAF_COLOR = {
   'CEMERLANG K1':'#7c3aed','CEMERLANG K2':'#16a34a','CEMERLANG':'#16a34a',
-  'BAIK K1':'#2563eb','BAIK K2':'#0d9488','BAIK K3':'#ca8a04','BAIK':'#2563eb',
+  'BAIK K1':'#2563eb','BAIK K2':'#0d9488','BAIK K3':'#ca8a04','BAIK':'#6366f1',
   'SEDERHANA':'#ea580c','PERLU TINDAKAN SEGERA':'#dc2626'
 };
 const TARAF_ORDER = {'PERLU TINDAKAN SEGERA':0,'SEDERHANA':1,'BAIK K3':2,'BAIK':2.5,'BAIK K2':3,'BAIK K1':4,'CEMERLANG K2':5,'CEMERLANG':5,'CEMERLANG K1':6};
@@ -513,7 +530,7 @@ const VIEWS = {
   butiran:['Butiran Skor','Skor terperinci berbanding tahun lepas']
 };
 
-const state = {data:null, year:'', view:'overview', role:null, mode:'school', adminCode:null};
+const state = {data:null, year:'', view:'overview', role:null, mode:'school', adminCode:null, adminFrom:'list'};
 
 /* ---------- ikon ---------- */
 const ICON = {
@@ -801,10 +818,12 @@ function render(){
   const ys = availYears().slice().reverse();
   if(!yr(state.year)) state.year = ys[0];
   const opts = ys.map(y => `<option value="${y}" ${y===state.year?'selected':''}>${y}</option>`).join('');
+  const from = state.adminFrom === 'stats' ? 'stats' : 'list';
+  const admBanner = state.role === 'admin' ? `<div class="adm-banner"><button type="button" class="back-btn" data-adm="${from}">${from === 'stats' ? '← Statistik keseluruhan' : '← Senarai sekolah'}</button><span class="chip admin">Mod admin</span></div>` : '';
   const topbar = `
     <header class="topbar">
       <div class="title">
-        ${state.role === 'admin' ? '<div class="adm-banner"><button type="button" class="back-btn" data-adm="list">← Senarai sekolah</button><span class="chip admin">Mod admin</span></div>' : ''}
+        ${admBanner}
         <h1><span id="vTitle"></span> <small id="vSub"></small></h1>
         <div class="school-line">
           <span class="name">${esc(sc.nama)}</span>
@@ -951,6 +970,7 @@ function setMode(m){
   state.mode = m; app.dataset.mode = m;
   $('#dash').classList.toggle('hidden', m !== 'school');
   $('#adminHome').classList.toggle('hidden', m !== 'list');
+  $('#adminStats').classList.toggle('hidden', m !== 'stats');
   $('#adminUpload').classList.toggle('hidden', m !== 'upload');
   $$('.adm-link').forEach(b => b.classList.toggle('active', b.dataset.adm === m));
   $$('.nav-link').forEach(b => b.classList.toggle('active', m === 'school' && b.dataset.view === state.view));
@@ -989,7 +1009,7 @@ function logout(){
   cleanupPrint(); closePrint(); hideTip();
   app.classList.add('hidden');
   $('#login').classList.remove('hidden');
-  $('#dash').innerHTML = ''; $('#adminHome').innerHTML = ''; $('#adminUpload').innerHTML = '';
+  $('#dash').innerHTML = ''; $('#adminHome').innerHTML = ''; $('#adminStats').innerHTML = ''; $('#adminUpload').innerHTML = '';
   state.data = null; state.role = null; state.adminCode = null; YEARS = [];
   if(window.PPDT.admin) window.PPDT.admin.reset();
   document.title = 'Dashboard Prestasi Sekolah | PPD Tuaran';

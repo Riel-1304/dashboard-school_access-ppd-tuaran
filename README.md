@@ -5,7 +5,7 @@ Admin PPD masukkan **kod admin** untuk mencari sekolah dan memuat naik fail Exce
 
 ## Struktur
 - `public/index.html` - log masuk kod + dashboard sekolah (HTML/CSS/JS tanpa framework)
-- `public/admin.js` - panel admin: senarai sekolah (carian + tapisan) dan muat naik Excel
+- `public/admin.js` - panel admin: senarai sekolah (carian + tapisan), statistik keseluruhan dan muat naik Excel
 - `public/js/import-parser.js` - menukar fail Excel 2023 / 2024 / 2025 kepada data seragam
 - `public/vendor/xlsx.mini.min.js` - SheetJS (Apache-2.0), digunakan untuk membaca .xlsx di pelayar admin
 - `api/school.js` - fungsi Vercel: kod sekolah -> data sekolah itu sahaja. Kod admin -> peranan admin.
