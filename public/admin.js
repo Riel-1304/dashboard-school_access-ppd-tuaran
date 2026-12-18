@@ -378,27 +378,41 @@
       return { y, total: withY.length, segs };
     }).filter((r) => r.total);
   }
-  function tarafChart(list) {
+  /* carta pai: satu tahun, dengan senarai di sebelah supaya kategori yang kecil tetap jelas */
+  function tarafPie(list, y, py) {
     const rows = tarafRows(list);
     if (!rows.length) return '<div class="empty">Tiada data taraf.</div>';
-    const W = 640, labelW = 50, bx = labelW + 12, bw = W - bx - 6, rh = 54, H = rows.length * rh + 4;
-    let g = '';
-    rows.forEach((r, i) => {
-      const yy = 4 + i * rh; let x = bx;
-      g += `<text x="${labelW}" y="${yy + 20}" text-anchor="end" dominant-baseline="central" font-size="14" font-weight="800" ${r.y === S.sy ? 'style="fill:#2f6bff"' : 'class="g-lab"'}>${r.y}</text>`;
-      r.segs.forEach((sg) => {
-        const w = bw * sg.n / r.total, pct = sg.n / r.total * 100;
-        const det = Object.keys(sg.det).sort().map((t) => `${nice(t)}: ${sg.det[t]}`);
-        const tip = [`${sg.b.label} • ${r.y}`, `${sg.n} sekolah (${pct.toFixed(1)}% daripada ${r.total})`, ...(det.length > 1 ? det : [])].join('|');
-        g += `<rect x="${x}" y="${yy}" width="${Math.max(w - 2, 1)}" height="40" rx="7" fill="${sg.b.color}" data-tip="${esc(tip)}"/>`;
-        if (w >= 92) g += `<text x="${x + w / 2 - 1}" y="${yy + 20}" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="800" fill="#fff" pointer-events="none">${sg.n} (${pct.toFixed(0)}%)</text>`;
-        else if (w >= 26) g += `<text x="${x + w / 2 - 1}" y="${yy + 20}" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="800" fill="#fff" pointer-events="none">${sg.n}</text>`;
-        x += w;
-      });
+    const cur = rows.find((r) => r.y === y);
+    const chips = `<div class="seg" role="group" aria-label="Pilih tahun carta pai">${rows.map((r) => `<button type="button" class="${r.y === y ? 'on' : ''}" data-year="${r.y}">${r.y}</button>`).join('')}</div>`;
+    if (!cur) return `${chips}<div class="empty">Tiada data taraf bagi ${y}.</div>`;
+    const prevRow = rows.find((r) => r.y === py);
+    const size = 300, c = size / 2, r0 = 108, th = 62, C = 2 * Math.PI * r0, total = cur.total;
+    let vis = cur.segs.map((s) => Math.max(s.n / total, 0.02));
+    const sum = vis.reduce((x, z) => x + z, 0); vis = vis.map((v) => v / sum);
+    let off = 0, arcs = '', labels = '';
+    cur.segs.forEach((sg, i) => {
+      const len = vis[i] * C, gap = cur.segs.length > 1 ? 2.5 : 0, dash = Math.max(len - gap, 1);
+      const det = Object.keys(sg.det).sort().map((t) => `${nice(t)}: ${sg.det[t]}`);
+      const tip = [`${sg.b.label} • ${y}`, `${sg.n} sekolah (${(sg.n / total * 100).toFixed(1)}% daripada ${total})`, ...(det.length > 1 ? det : [])].join('|');
+      arcs += `<circle cx="${c}" cy="${c}" r="${r0}" fill="none" stroke="${sg.b.color}" stroke-width="${th}" stroke-dasharray="${dash} ${C - dash}" stroke-dashoffset="${-off}" transform="rotate(-90 ${c} ${c})" data-tip="${esc(tip)}"/>`;
+      if (vis[i] >= 0.07) { const ang = ((off + len / 2) / C) * 2 * Math.PI - Math.PI / 2; labels += `<text x="${c + r0 * Math.cos(ang)}" y="${c + r0 * Math.sin(ang)}" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="800" fill="#fff" pointer-events="none">${sg.n}</text>`; }
+      off += len;
     });
-    const used = BANDS.filter((b) => rows.some((r) => r.segs.some((s) => s.b === b)));
-    return `<div class="chart-scroll"><svg viewBox="0 0 ${W} ${H}" style="min-width:460px" role="img" aria-label="Bilangan sekolah mengikut peringkat taraf bagi setiap tahun">${g}</svg></div>
-      <div class="legend-inline">${used.map((b) => `<span><i style="background:${b.color}"></i>${b.label}</span>`).join('')}</div>`;
+    const svg = `<svg viewBox="0 0 ${size} ${size}" role="img" aria-label="Carta pai bilangan sekolah mengikut peringkat taraf ${y}">
+      <circle cx="${c}" cy="${c}" r="${r0}" fill="none" stroke="var(--track)" stroke-width="${th}"/>${arcs}${labels}
+      <text class="g-val" x="${c}" y="${c - 8}" text-anchor="middle" font-size="40" font-weight="800" pointer-events="none">${total}</text>
+      <text class="g-ax" x="${c}" y="${c + 18}" text-anchor="middle" font-size="12" font-weight="700" letter-spacing=".06em" pointer-events="none">SEKOLAH ${y}</text></svg>`;
+    const legend = cur.segs.map((sg) => {
+      const pn = prevRow ? (prevRow.segs.find((x) => x.b === sg.b) || { n: 0 }).n : null;
+      const d = pn === null ? null : sg.n - pn;
+      const det = Object.keys(sg.det).sort().map((t) => `${nice(t)} ${sg.det[t]}`).join(' • ');
+      const tip = [`${sg.b.label} • ${y}`, `${sg.n} sekolah (${(sg.n / total * 100).toFixed(1)}% daripada ${total})`].join('|');
+      return `<div class="pl-row" data-tip="${esc(tip)}"><i style="background:${sg.b.color}"></i>
+        <div class="nm"><b>${esc(sg.b.label)}</b>${Object.keys(sg.det).length > 1 ? `<small>${esc(det)}</small>` : ''}</div>
+        <div class="num"><strong>${sg.n}</strong> sekolah<small>${(sg.n / total * 100).toFixed(1)}%${isNum(d) ? ` • ${d > 0 ? '▲ +' : d < 0 ? '▼ −' : '▬ '}${Math.abs(d)} vs ${py}` : ''}</small></div></div>`;
+    }).join('');
+    return `<div class="pie-top"><span class="adm-hint">Pilih tahun:</span>${chips}</div>
+      <div class="pie-wrap"><div class="pie">${svg}</div><div class="pie-legend">${legend}</div></div>`;
   }
 
   /* purata setiap komponen: panjang bar = tahun ini, garis hitam = tahun lepas */
@@ -545,7 +559,7 @@
     const withY = list.filter((s) => s.years[y]).length;
     if (!STABS.some((t) => t[0] === S.stab)) S.stab = 'taraf';
     const panels = {
-      taraf: `<p class="q">Berapa banyak sekolah pada setiap peringkat taraf?</p><p class="note">Arahkan kursor pada bar untuk melihat pecahan K1, K2 dan K3.</p>${tarafChart(list)}
+      taraf: `<p class="q">Berapa banyak sekolah pada setiap peringkat taraf pada ${y}?</p><p class="note">Setiap bahagian carta pai ialah satu peringkat taraf. Senarai di sebelah menunjukkan bilangan tepat, termasuk peringkat yang sangat kecil.</p>${tarafPie(list, y, py)}
         ${py ? `<p class="q" style="margin-top:26px">Bagaimana taraf sekolah bergerak berbanding ${py}?</p><p class="note">Klik nama sekolah untuk membuka dashboardnya.</p>${movement(list, y, py)}` : ''}`,
       komponen: `<p class="q">Berapa purata skor bagi setiap komponen?</p><p class="note">Panjang bar ialah purata ${y}.${py ? ` Garis hitam ialah purata ${py}.` : ''}</p><div style="margin-top:6px">${componentRows(list, y, py)}</div>`,
       perkembangan: py
@@ -599,6 +613,8 @@
       else if (e.target.id === 'sJenis') { S.sj = e.target.value; renderStatsBody(); }
     });
     box.addEventListener('click', async (e) => {
+      const yb = e.target.closest('[data-year]');
+      if (yb) { S.sy = yb.dataset.year; const sel = $('#sYear'); if (sel) sel.value = S.sy; renderStatsBody(); return; }
       const tb = e.target.closest('[data-stab]');
       if (tb) {
         S.stab = tb.dataset.stab;
