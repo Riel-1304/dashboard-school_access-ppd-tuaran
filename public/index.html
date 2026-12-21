@@ -550,7 +550,7 @@ const tarafColor = t => TARAF_COLOR[t] || '#64748b';
 
 const VIEWS = {
   overview:['Gambaran Keseluruhan','Prestasi sekolah sepintas lalu'],
-  komponen:['Skor Komponen','Skor sekolah berbanding tahun lepas'],
+  komponen:['Skor Komponen','Skor setiap komponen dari tahun ke tahun'],
   banding:['Perbandingan Tahunan','Perkembangan prestasi dari tahun ke tahun'],
   butiran:['Butiran Skor','Skor terperinci berbanding tahun lepas']
 };
@@ -617,24 +617,24 @@ const YPAL = {
   5:[['#dbe4f6','#eef2fb'],['#c6d2ee','#e0e8f8'],['#9fb1dd','#c3d0ee'],['#5b8cff','#8fb0ff'],['#1fa85a','#4ade80']]
 };
 const chartYears = () => YEARS.slice(-5);
-const yearColors = () => YPAL[chartYears().length] || YPAL[1];
-function yearChart(){
-  const cy = chartYears(), pal = yearColors(), n = cy.length;
+const yearColors = (cy) => YPAL[(cy || chartYears()).length] || YPAL[1];
+function yearChart(cyIn, metIn, idp){
+  const cy = cyIn || chartYears(), pal = yearColors(cy), n = cy.length, mets = metIn || METRICS, pre = idp || 'ygb';
   const W = 720, H = 320, L = 40, R = 10, T = 22, B = 58;
-  const pw = W-L-R, ph = H-T-B, nm = METRICS.length, slot = pw/nm;
+  const pw = W-L-R, ph = H-T-B, nm = mets.length, slot = pw/nm;
   const y = v => T + ph - (v/100)*ph;
   let g = '', defs = '';
-  cy.forEach((yy,j) => { defs += `<linearGradient id="yg${yy}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${pal[j][1]}"/><stop offset="1" stop-color="${pal[j][0]}"/></linearGradient>`; });
+  cy.forEach((yy,j) => { defs += `<linearGradient id="${pre}${yy}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${pal[j][1]}"/><stop offset="1" stop-color="${pal[j][0]}"/></linearGradient>`; });
   for(let t=0; t<=100; t+=20){
     g += `<line class="g-line" x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}"/><text class="g-ax" x="${L-8}" y="${y(t)}" text-anchor="end" dominant-baseline="central" font-size="10.5" font-weight="600">${t}</text>`;
   }
-  METRICS.forEach((m,i) => {
+  mets.forEach((m,i) => {
     const cx = L + slot*i + slot/2, gp = 3, bw = Math.min(21, (slot - 14 - (n-1)*gp) / n), tot = n*bw + (n-1)*gp, x0 = cx - tot/2;
     cy.forEach((yy,j) => {
       const v = dv(yy, m.k), bx = x0 + j*(bw+gp);
       if(isNum(v)){
         const h = Math.max(ph*v/100, 2);
-        g += `<rect x="${bx}" y="${T+ph-h}" width="${bw}" height="${h}" rx="4" fill="url(#yg${yy})"/><text class="g-val" x="${bx+bw/2}" y="${T+ph-h-5}" text-anchor="middle" font-size="${n>3?8.5:9.5}" font-weight="800">${v.toFixed(1)}</text>`;
+        g += `<rect x="${bx}" y="${T+ph-h}" width="${bw}" height="${h}" rx="4" fill="url(#${pre}${yy})"/><text class="g-val" x="${bx+bw/2}" y="${T+ph-h-5}" text-anchor="middle" font-size="${n>3?8.5:9.5}" font-weight="800">${v.toFixed(1)}</text>`;
       } else {
         g += `<text class="g-ax" x="${bx+bw/2}" y="${T+ph-6}" text-anchor="middle" font-size="9.5" font-weight="700">–</text>`;
       }
@@ -726,33 +726,37 @@ function viewOverview(){
 
 /* ---------- paparan: skor komponen ---------- */
 function viewKomponen(){
-  const {y, s, p, py} = vm();
-  const items = METRICS.map(m => {
-    const v = s[m.k], pv = p ? p[m.k] : null, d = (isNum(v) && isNum(pv)) ? v - pv : null;
-    const tip = isNum(v)
-      ? [m.name, `${y}: ${fmt(v)}`, isNum(pv) ? `${py}: ${fmt(pv)}` : (p ? `${py}: tiada data` : ''), isNum(d) ? `Perubahan: ${sgn(d)} mata` : ''].filter(Boolean).join('|')
-      : [m.name, `Tiada data untuk ${y}`].join('|');
-    return {label:m.short, value:v, prev:pv, tip, grad:m.grad, name:m.name, d};
-  });
-  const withD = items.filter(i => isNum(i.d)).sort((a,b) => b.d - a.d);
+  const {y, s} = vm();
+  const cy = availYears().filter(yy => yy <= y).slice(-5);
+  const mets = METRICS.filter(m => cy.some(yy => isNum(dv(yy, m.k))));
+  const dropped = METRICS.filter(m => !mets.includes(m));
+  const range = cy.length > 1 ? `${cy[0]} - ${y}` : y;
+  const pal = yearColors(cy);
+  // perubahan setiap komponen: tahun pertama yang ada data (dalam julat) kepada tahun dipilih
+  const ch = mets.map(m => {
+    const ys = cy.filter(yy => isNum(dv(yy, m.k)));
+    return (ys.length > 1 && ys[ys.length-1] === y) ? {m, a:ys[0], d:dv(y, m.k) - dv(ys[0], m.k)} : null;
+  }).filter(Boolean).sort((p, q) => q.d - p.d);
   let hl;
-  if(p && withD.length){
-    const best = withD[0], worst = withD[withD.length-1];
+  if(ch.length){
+    const best = ch[0], worst = ch[ch.length-1];
     const left = best.d > 0
-      ? `<div class="hl good"><div class="ic">▲</div><div><b>Paling banyak meningkat</b><strong>${esc(best.name)}</strong><p>Naik ${best.d.toFixed(2)} mata daripada ${py} kepada ${y}.</p></div></div>`
-      : `<div class="hl plain"><div class="ic">–</div><div><b>Paling banyak meningkat</b><strong>Tiada komponen yang meningkat</strong><p>Skor kekal atau menurun berbanding ${py}.</p></div></div>`;
+      ? `<div class="hl good"><div class="ic">▲</div><div><b>Paling banyak meningkat</b><strong>${esc(best.m.name)}</strong><p>Naik ${best.d.toFixed(2)} mata daripada ${best.a} kepada ${y}.</p></div></div>`
+      : `<div class="hl plain"><div class="ic">–</div><div><b>Paling banyak meningkat</b><strong>Tiada komponen yang meningkat</strong><p>Skor kekal atau menurun berbanding ${cy[0]}.</p></div></div>`;
     const right = worst.d < 0
-      ? `<div class="hl warn"><div class="ic">▼</div><div><b>Perlu perhatian</b><strong>${esc(worst.name)}</strong><p>Turun ${Math.abs(worst.d).toFixed(2)} mata daripada ${py} kepada ${y}.</p></div></div>`
-      : `<div class="hl good"><div class="ic">✓</div><div><b>Perlu perhatian</b><strong>Tiada komponen yang menurun</strong><p>Semua komponen meningkat atau kekal berbanding ${py}.</p></div></div>`;
+      ? `<div class="hl warn"><div class="ic">▼</div><div><b>Perlu perhatian</b><strong>${esc(worst.m.name)}</strong><p>Turun ${Math.abs(worst.d).toFixed(2)} mata daripada ${worst.a} kepada ${y}.</p></div></div>`
+      : `<div class="hl good"><div class="ic">✓</div><div><b>Perlu perhatian</b><strong>Tiada komponen yang menurun</strong><p>Semua komponen meningkat atau kekal berbanding ${cy[0]}.</p></div></div>`;
     hl = `<div class="grid g-half">${left}${right}</div>`;
   } else {
     hl = `<div class="notice" style="margin-top:14px">${y} ialah tahun pertama dalam data, jadi belum ada perbandingan dengan tahun lepas. Lihat tab ${esc(VIEWS.banding[0])} untuk perkembangan antara tahun.</div>`;
   }
+  const dnote = dropped.length ? `<p class="note" style="text-align:center;margin-top:8px">${dropped.map(m => m.k === 'skpk' ? 'SKPK tidak dipaparkan kerana sekolah ini tiada skor SKPK (skor kualiti prasekolah; hanya sekolah yang ada prasekolah)' : esc(m.name) + ' tidak dipaparkan kerana tiada data').join('. ')}.</p>` : '';
   return `
   <section class="card">
-    <div class="card-h"><div><h2>Skor Mengikut Komponen ${y}</h2><p class="note">${p ? `Skor ${y} berbanding ${py}` : `Skor ${y}`}</p></div><span class="hint-chip">Arahkan kursor</span></div>
-    <div class="chart-scroll">${barChart(items)}</div>
-    <div class="legend-inline"><span><i style="background:linear-gradient(135deg,#2b4eea,#5b8cff)"></i>${y}</span>${p ? `<span><i style="background:var(--avgbar)"></i>${py}</span>` : ''}</div>
+    <div class="card-h"><div><h2>Skor Mengikut Komponen ${range}</h2><p class="note">${cy.length > 1 ? 'Setiap kumpulan ialah satu komponen. Bar yang semakin tinggi ke kanan bermakna skor meningkat.' : 'Skor ' + y + '.'}</p></div><span class="hint-chip">Arahkan kursor</span></div>
+    <div class="chart-scroll">${yearChart(cy, mets, 'ygk')}</div>
+    <div class="legend-inline">${cy.map((yy,j) => `<span><i style="background:${pal[j][0]}"></i>${yy}</span>`).join('')}</div>
+    ${dnote}
   </section>
   ${hl}`;
 }
@@ -798,7 +802,7 @@ function viewBanding(){
   return `
   <section class="card">
     <div class="card-h"><div><h2>Skor Mengikut Tahun</h2><p class="note">Setiap kumpulan ialah satu komponen. Bar yang semakin tinggi dari kiri ke kanan bermakna skor meningkat.</p></div><span class="hint-chip">Arahkan kursor</span></div>
-    <div class="chart-scroll">${yearChart()}</div>
+    <div class="chart-scroll">${yearChart(null, null, 'ygb')}</div>
     <div class="legend-inline">${chartYears().map((yy,j) => `<span><i style="background:${yearColors()[j][0]}"></i>${yy}</span>`).join('')}</div>
   </section>
   ${hlUp || hlDown ? `<div class="grid g-half">${hlUp}${hlDown}</div>` : ''}
