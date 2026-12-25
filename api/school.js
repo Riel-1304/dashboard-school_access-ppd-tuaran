@@ -32,7 +32,7 @@ module.exports = async (req, res) => {
     return res.status(200).json({ role: 'admin' });
   }
 
-  const ds = await store.getDataset(false);
+  const ds = await store.getDataset();
   const school = ds.schools.find((s) => s.kod === kod);
   if (!school) {
     await store.recordFail(ip);
@@ -44,7 +44,7 @@ module.exports = async (req, res) => {
   for (const y of yrs) years[y] = { data: school.years[y] };
   return res.status(200).json({
     role: 'school',
-    school: { kod: school.kod, nama: school.nama, peringkat: school.peringkat, jenis: school.jenis },
+    school: { kod: school.kod, nama: school.nama, peringkat: school.peringkat, jenis: school.jenis, prasekolah: school.prasekolah || null },
     years,
     allYears: store.years(ds.schools),
     latest: yrs[yrs.length - 1],

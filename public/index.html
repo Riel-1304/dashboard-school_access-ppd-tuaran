@@ -259,6 +259,9 @@ table.st tbody td:first-child small{display:block;font-size:11px;font-weight:600
 .pl-row small{display:block;font-size:11.5px;color:var(--muted);font-weight:600;margin-top:2px}
 .pl-row .num{text-align:right;font-size:12px;color:var(--muted);font-weight:600}
 .pl-row .num strong{font-size:22px;color:var(--ink);font-weight:800}
+.grow td{background:var(--soft);font-weight:800!important;font-size:11.5px;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);text-align:left!important}
+.stepno{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;font-size:12px;margin-right:8px}
+.steps{margin:12px 0 0 22px;display:flex;flex-direction:column;gap:8px;font-size:13.5px;line-height:1.6}
 .q{font-size:15px;font-weight:800;margin-top:20px}
 .q + .note{margin-top:3px}
 .col{display:flex;flex-direction:column;gap:14px;min-width:0}
@@ -346,7 +349,8 @@ table.st tbody td:first-child small{display:block;font-size:11px;font-weight:600
 .pv-inner .kpis{grid-template-columns:repeat(5,1fr)!important}
 .pv-inner .g-ov{grid-template-columns:1.5fr 1fr!important}
 .pv-inner .g-half{grid-template-columns:1fr 1fr!important}
-.pv-inner .hint-chip{display:none}
+.pv-inner .hint-chip,.pv-inner .seg{display:none}
+.pv-inner .kpanel.hidden{display:block!important}
 .pv-inner .card,.pv-inner .kpi,.pv-inner .cheer{box-shadow:none;border:1px solid #e6ebf6}
 
 /* ---------- RESPONSIVE ---------- */
@@ -392,7 +396,9 @@ table.st tbody td:first-child small{display:block;font-size:11px;font-weight:600
   }
   body{background:#fff}
   .app{display:block;background:#fff}
-  .sidebar,.topbar,.modal,#tip,.hint-chip,.login{display:none!important}
+  .sidebar,.topbar,.modal,#tip,.hint-chip,.login,.view .seg{display:none!important}
+  .view .kpanel.hidden{display:block!important}
+  .kpanel{break-inside:avoid;margin-bottom:12px}
   .main{border-radius:0;padding:0;background:#fff}
   .view{display:none!important;margin-top:0}
   body:not(.print-mode) .view.active{display:block!important}
@@ -458,7 +464,7 @@ table.st tbody td:first-child small{display:block;font-size:11px;font-weight:600
         </button>
         <button type="button" class="adm-link" data-adm="upload">
           <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
-          Muat Naik Data
+          Kemas Kini Data
         </button>
       </div>
       <div class="nav-group nav-school">
@@ -528,16 +534,17 @@ let YEARS = [];
 const rangeLbl = () => YEARS.length > 1 ? `${YEARS[0]} - ${YEARS[YEARS.length-1]}` : (YEARS[0] || '');
 
 const METRICS = [
-  {k:'std5', name:'Skor Keseluruhan Standard 5', short:['Standard 5'], color:'#3b82f6', grad:['#2b4eea','#5b8cff']},
+  {k:'std5', name:'Skor Pencapaian Kami (Standard 5)', short:['Pencapaian','Kami (Std 5)'], color:'#3b82f6', grad:['#2b4eea','#5b8cff']},
   {k:'km', name:'Kemenjadian Murid', short:['Kemenjadian','Murid'], color:'#a066ff', grad:['#6d28d9','#a678ff']},
   {k:'pengurusan', name:'Skor Pengurusan (Standard 1 - 3.3)', short:['Pengurusan','Std 1 - 3.3'], color:'#f59e0b', grad:['#f08a00','#ffbe3d']},
-  {k:'pencerapan', name:'Skor Pencerapan', short:['Pencerapan'], color:'#14b8a6', grad:['#0e9f8e','#4fe0cf']},
+  {k:'std4', name:'Standard 4 (Kualiti PdPc)', short:['Std 4'], color:'#14b8a6', grad:['#0e9f8e','#4fe0cf']},
   {k:'skpk', name:'Skor SKPK', short:['SKPK'], color:'#ec4899', grad:['#d6336c','#ff7aa8']},
   {k:'kekuatan', name:'Skor Kekuatan Kami', short:['Kekuatan','Kami'], color:'#22c55e', grad:['#0f9d58','#4ade80']},
   {k:'pengurusanKami', name:'Skor Pengurusan Kami', short:['Pengurusan','Kami'], color:'#06b6d4', grad:['#0e7fa8','#22d3ee']}
 ];
 const MET = Object.fromEntries(METRICS.map(m => [m.k, m]));
 MET.peningkatan = {k:'peningkatan', name:'% Peningkatan Kemenjadian Murid', unit:'%'};
+MET.pencerapan = {k:'pencerapan', name:'Skor Pencerapan'};
 
 const TARAF_COLOR = {
   'CEMERLANG K1':'#7c3aed','CEMERLANG K2':'#16a34a','CEMERLANG':'#16a34a',
@@ -555,7 +562,7 @@ const VIEWS = {
   butiran:['Butiran Skor','Skor terperinci berbanding tahun lepas']
 };
 
-const state = {data:null, year:'', view:'overview', role:null, mode:'school', adminCode:null, adminFrom:'list'};
+const state = {data:null, year:'', view:'overview', role:null, mode:'school', adminCode:null, adminFrom:'list', kompTab:'ringkasan'};
 
 /* ---------- ikon ---------- */
 const ICON = {
@@ -618,34 +625,44 @@ const YPAL = {
 };
 const chartYears = () => YEARS.slice(-5);
 const yearColors = (cy) => YPAL[(cy || chartYears()).length] || YPAL[1];
-function yearChart(cyIn, metIn, idp){
-  const cy = cyIn || chartYears(), pal = yearColors(cy), n = cy.length, mets = metIn || METRICS, pre = idp || 'ygb';
-  const W = 720, H = 320, L = 40, R = 10, T = 22, B = 58;
-  const pw = W-L-R, ph = H-T-B, nm = mets.length, slot = pw/nm;
-  const y = v => T + ph - (v/100)*ph;
+const mraw = (yy, m) => dv(yy, m.k);
+// nilai untuk carta: jika ada markah penuh (m.max), dipaparkan sebagai peratus daripada markah penuh
+const mval = (yy, m) => { const v = mraw(yy, m); return (m.max && isNum(v)) ? Math.min(100, v / m.max * 100) : v; };
+const mtxt = (yy, m) => { const v = mraw(yy, m); return !isNum(v) ? 'tiada data' : m.max ? `${v.toFixed(2)} / ${m.max} (${(v / m.max * 100).toFixed(0)}%)` : v.toFixed(2); };
+function yearChart(cyIn, metIn, idp, opt){
+  opt = opt || {};
+  const cy = cyIn || chartYears(), pal = yearColors(cy), n = cy.length, mets = metIn || METRICS, pre = idp || 'ygb', top = opt.max || 100;
+  const nm = mets.length;
+  const W = nm <= 1 ? 440 : nm <= 3 ? 600 : nm <= 6 ? 720 : 840;
+  const L = 40, R = 10, T = 22, B = 66, H = 330;
+  const pw = W-L-R, ph = H-T-B, slot = pw/nm;
+  const y = v => T + ph - (v/top)*ph;
+  const step = top <= 50 ? 10 : top <= 100 ? 20 : 50;
   let g = '', defs = '';
   cy.forEach((yy,j) => { defs += `<linearGradient id="${pre}${yy}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${pal[j][1]}"/><stop offset="1" stop-color="${pal[j][0]}"/></linearGradient>`; });
-  for(let t=0; t<=100; t+=20){
+  for(let t=0; t<=top; t+=step){
     g += `<line class="g-line" x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}"/><text class="g-ax" x="${L-8}" y="${y(t)}" text-anchor="end" dominant-baseline="central" font-size="10.5" font-weight="600">${t}</text>`;
   }
+  const bwMax = nm <= 1 ? 60 : nm <= 3 ? 38 : nm <= 6 ? 21 : 15;
+  const vfs = n > 3 ? 8.5 : nm <= 3 ? 12 : nm <= 6 ? 9.5 : 9;
   mets.forEach((m,i) => {
-    const cx = L + slot*i + slot/2, gp = 3, bw = Math.min(21, (slot - 14 - (n-1)*gp) / n), tot = n*bw + (n-1)*gp, x0 = cx - tot/2;
+    const cx = L + slot*i + slot/2, gp = 3, bw = Math.min(bwMax, (slot - 10 - (n-1)*gp) / n), tot = n*bw + (n-1)*gp, x0 = cx - tot/2;
     cy.forEach((yy,j) => {
-      const v = dv(yy, m.k), bx = x0 + j*(bw+gp);
+      const v = mval(yy, m), bx = x0 + j*(bw+gp);
       if(isNum(v)){
-        const h = Math.max(ph*v/100, 2);
-        g += `<rect x="${bx}" y="${T+ph-h}" width="${bw}" height="${h}" rx="4" fill="url(#${pre}${yy})"/><text class="g-val" x="${bx+bw/2}" y="${T+ph-h-5}" text-anchor="middle" font-size="${n>3?8.5:9.5}" font-weight="800">${v.toFixed(1)}</text>`;
+        const h = Math.max(ph*v/top, 2);
+        g += `<rect x="${bx}" y="${T+ph-h}" width="${bw}" height="${h}" rx="4" fill="url(#${pre}${yy})"/><text class="g-val" x="${bx+bw/2}" y="${T+ph-h-5}" text-anchor="middle" font-size="${vfs}" font-weight="800">${m.max ? v.toFixed(0) + (nm > 6 ? '' : '%') : v.toFixed(1)}</text>`;
       } else {
         g += `<text class="g-ax" x="${bx+bw/2}" y="${T+ph-6}" text-anchor="middle" font-size="9.5" font-weight="700">–</text>`;
       }
     });
-    const av = cy.filter(yy => isNum(dv(yy, m.k)));
-    const d = av.length > 1 ? dv(av[av.length-1], m.k) - dv(av[0], m.k) : null;
-    const tip = [m.name, ...cy.map(yy => `${yy}: ${isNum(dv(yy,m.k)) ? fmt(dv(yy,m.k)) : 'tiada data'}`), isNum(d) ? `Perubahan ${av[0]} ke ${av[av.length-1]}: ${sgn(d)} mata` : ''].filter(Boolean).join('|');
+    const av = cy.filter(yy => isNum(mraw(yy, m)));
+    const d = av.length > 1 ? mraw(av[av.length-1], m) - mraw(av[0], m) : null;
+    const tip = [m.name, ...cy.map(yy => `${yy}: ${mtxt(yy, m)}`), (isNum(d) && !opt.noChange) ? `Perubahan ${av[0]} ke ${av[av.length-1]}: ${sgn(d)} ${m.max ? 'markah' : 'mata'}` : ''].filter(Boolean).join('|');
     g += `<rect class="hit" x="${L+slot*i+2}" y="${T-14}" width="${slot-4}" height="${ph+14}" rx="8" tabindex="0" data-tip="${esc(tip)}"/>`;
-    m.short.forEach((ln,k) => { g += `<text class="g-lab" x="${cx}" y="${T+ph+20+k*14}" text-anchor="middle" font-size="11" font-weight="600">${esc(ln)}</text>`; });
+    m.short.forEach((ln,k) => { g += `<text class="g-lab" x="${cx}" y="${T+ph+20+k*14}" text-anchor="middle" font-size="${nm > 6 ? 10.5 : 11}" font-weight="600">${esc(ln)}</text>`; });
   });
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Carta bar skor mengikut tahun ${esc(cy.join(', '))}"><defs>${defs}</defs>${g}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" style="max-width:${W}px${nm > 6 ? ';min-width:640px' : ''}" role="img" aria-label="Carta bar skor mengikut tahun ${esc(cy.join(', '))}"><defs>${defs}</defs>${g}</svg>`;
 }
 
 /* ---------- penolong ---------- */
@@ -672,7 +689,7 @@ function viewOverview(){
 
   const kpis = `
   <section class="kpis" aria-label="Petunjuk utama">
-    <div class="kpi k-blue" data-tip="${kt('std5','Skor Keseluruhan Standard 5')}"><div class="badge">${icon('target','#2b4eea')}</div><div class="txt"><div class="lbl">Skor Standard 5</div><div class="val">${fmt(s.std5)}</div><div class="sub">${vsPrev('std5')}</div></div></div>
+    <div class="kpi k-blue" data-tip="${kt('std5','Skor Pencapaian Kami (Standard 5)')}"><div class="badge">${icon('target','#2b4eea')}</div><div class="txt"><div class="lbl">Pencapaian Kami (Std 5)</div><div class="val">${fmt(s.std5)}</div><div class="sub">${vsPrev('std5')}</div></div></div>
     <div class="kpi k-green" data-tip="${kt('kekuatan','Skor Kekuatan Kami')}"><div class="badge">${icon('award','#0f9d58')}</div><div class="txt"><div class="lbl">Skor Kekuatan Kami</div><div class="val">${fmt(s.kekuatan)}</div><div class="sub">${vsPrev('kekuatan')}</div></div></div>
     <div class="kpi k-purple" data-tip="${kt('km','Kemenjadian Murid')}"><div class="badge">${icon('trend','#6d28d9')}</div><div class="txt"><div class="lbl">Kemenjadian Murid</div><div class="val">${fmt(s.km)}</div><div class="sub">${kmSub}</div></div></div>
     <div class="kpi k-orange" data-tip="${kt('pengurusan','Skor Pengurusan (Standard 1 - 3.3)')}"><div class="badge">${icon('brief','#d97706')}</div><div class="txt"><div class="lbl">Skor Pengurusan</div><div class="val">${fmt(s.pengurusan)}</div><div class="sub">${vsPrev('pengurusan')}</div></div></div>
@@ -725,35 +742,102 @@ function viewOverview(){
 }
 
 /* ---------- paparan: skor komponen ---------- */
-function viewKomponen(){
-  const {y, s} = vm();
-  const cy = availYears().filter(yy => yy <= y).slice(-5);
+/* bahagian terperinci (mengikut kumpulan dalam fail Excel) */
+const A_DEF = [
+  ['a1','A1','Guru',10,['A1','Guru']], ['a2','A2','Kualiti PdPc',20,['A2','Kualiti','PdPc']], ['a3','A3','Staf Bukan Guru',9,['A3','Staf Bukan','Guru']],
+  ['a4','A4','Prasarana Akademik',12,['A4','Prasarana','Akademik']], ['a5','A5','Prasarana Sukan dan Kokurikulum',10,['A5','Prasarana','Sukan/Kok.']],
+  ['a6','A6','Prasarana Hal Ehwal Murid',10,['A6','Prasarana','Hal Ehwal Murid']], ['a7','A7','Persekitaran Digital',10,['A7','Persekitaran','Digital']],
+  ['a8','A8','Asrama',9,['A8','Asrama']], ['a9','A9','Sokongan IBKS',10,['A9','Sokongan','IBKS']]
+].map(([k,code,nm,max,short]) => ({k, name:`${code}: ${nm} (markah penuh ${max})`, short, max}));
+const GROUPS = [
+  {id:'kek', tab:'A1 - A9', title:'Kekuatan Kami (A1 - A9)', sub:'Setiap bahagian dipaparkan sebagai peratus daripada markah penuhnya. Jumlah markah A1 - A9 ialah Skor Kekuatan Kami.', items:A_DEF},
+  {id:'png', tab:'Std 1 - 3.3', title:'Pengurusan Kami (Standard 1 - 3.3)', sub:'Skor setiap standard pengurusan sekolah (0 - 100).', items:[
+    {k:'std1', name:'Standard 1: Kepemimpinan', short:['Std 1','Kepemimpinan']},
+    {k:'std2', name:'Standard 2: Pengurusan Organisasi', short:['Std 2','Pengurusan','Organisasi']},
+    {k:'std31', name:'Standard 3.1: Pengurusan Kurikulum', short:['Std 3.1','Kurikulum']},
+    {k:'std32', name:'Standard 3.2: Pengurusan Kokurikulum', short:['Std 3.2','Kokurikulum']},
+    {k:'std33', name:'Standard 3.3: Pengurusan Hal Ehwal Murid', short:['Std 3.3','Hal Ehwal','Murid']}]},
+  {id:'std4', tab:'Std 4', title:'Pembelajaran dan Pemudahcaraan (Standard 4)', sub:'Skor Standard 4 (Kualiti PdPc) bersama Skor Pencerapan (0 - 100).', items:[
+    {k:'std4', name:'Standard 4: Kualiti PdPc', short:['Std 4','Kualiti PdPc']},
+    {k:'pencerapan', name:'Skor Pencerapan', short:['Skor','Pencerapan']}]},
+  {id:'pnc', tab:'Std 5', title:'Pencapaian Kami (Standard 5)', sub:'Markah setiap bahagian Standard 5. Jumlahnya ialah Skor Pencapaian Kami.', pts:true, noChange:true, items:[
+    {k:'std51', name:'5.1: Akademik', short:['5.1','Akademik'], pts:true},
+    {k:'std52', name:'5.2: Kokurikulum', short:['5.2','Kokurikulum'], pts:true},
+    {k:'std53', name:'5.3: Sahsiah Murid', short:['5.3','Sahsiah','Murid'], pts:true},
+    {k:'std541', name:'5.4.1: Pencapaian Guru', short:['5.4.1','Pencapaian','Guru'], pts:true},
+    {k:'std542', name:'5.4.2: Pencapaian Sekolah', short:['5.4.2','Pencapaian','Sekolah'], pts:true}]}
+];
+
+function changeCards(mets, cy, y){
+  const ch = mets.map(m => {
+    const ys = cy.filter(yy => isNum(mraw(yy, m)));
+    return (ys.length > 1 && ys[ys.length-1] === y) ? {m, a:ys[0], d:mraw(y, m) - mraw(ys[0], m), u:m.max || m.pts ? 'markah' : 'mata'} : null;
+  }).filter(Boolean).sort((p, q) => q.d - p.d);
+  if(!ch.length) return '';
+  const best = ch[0], worst = ch[ch.length-1];
+  const left = best.d > 0
+    ? `<div class="hl good"><div class="ic">▲</div><div><b>Paling banyak meningkat</b><strong>${esc(best.m.name)}</strong><p>Naik ${best.d.toFixed(2)} ${best.u} daripada ${best.a} kepada ${y}.</p></div></div>`
+    : `<div class="hl plain"><div class="ic">–</div><div><b>Paling banyak meningkat</b><strong>Tiada yang meningkat</strong><p>Skor kekal atau menurun berbanding ${cy[0]}.</p></div></div>`;
+  const right = worst.d < 0
+    ? `<div class="hl warn"><div class="ic">▼</div><div><b>Perlu perhatian</b><strong>${esc(worst.m.name)}</strong><p>Turun ${Math.abs(worst.d).toFixed(2)} ${worst.u} daripada ${worst.a} kepada ${y}.</p></div></div>`
+    : `<div class="hl good"><div class="ic">✓</div><div><b>Perlu perhatian</b><strong>Tiada yang menurun</strong><p>Semuanya meningkat atau kekal berbanding ${cy[0]}.</p></div></div>`;
+  return `<div class="grid g-half">${left}${right}</div>`;
+}
+
+function groupPanel(g, cy, y, s){
+  const mets = g.items.filter(m => cy.some(yy => isNum(mraw(yy, m))));
+  const dropped = g.items.filter(m => !mets.includes(m));
+  const range = cy.length > 1 ? `${cy[0]} - ${y}` : y;
+  if(!mets.length) return `<section class="card"><div class="card-h"><div><h2>${esc(g.title)}</h2></div></div><div class="empty">Tiada data bagi bahagian ini.</div></section>`;
+  const all = mets.flatMap(m => cy.map(yy => mraw(yy, m))).filter(isNum);
+  const top = g.pts ? Math.max(10, Math.ceil(Math.max(...all) / 10) * 10) : 100;
+  const pal = yearColors(cy);
+  const rows = mets.map(m => {
+    const av = cy.filter(yy => isNum(mraw(yy, m)));
+    const d = av.length > 1 ? mraw(av[av.length-1], m) - mraw(av[0], m) : null;
+    return `<tr><td>${esc(m.name)}</td>${cy.map(yy => `<td class="${yy === y ? 'cur' : ''}">${isNum(mraw(yy, m)) ? fmt(mraw(yy, m)) : '–'}</td>`).join('')}${g.noChange ? '' : `<td class="${!isNum(d) || Math.abs(d) < 0.005 ? 'dash' : d > 0 ? 'up' : 'down'}">${isNum(d) ? `${Math.abs(d) < 0.005 ? '▬' : d > 0 ? '▲' : '▼'} ${Math.abs(d).toFixed(2)}` : '–'}</td>`}</tr>`;
+  }).join('');
+  let extra = '';
+  if(g.id === 'kek'){
+    extra += `<p class="note" style="margin-top:10px">Skor Kekuatan Kami ${y}: <b>${fmt(s.kekuatan)}</b> (jumlah A1 - A9).</p>`;
+    if(dropped.some(m => m.k === 'a8')) extra += `<p class="note">A8 Asrama tidak dipaparkan kerana sekolah ini tiada asrama.</p>`;
+  } else if(g.id === 'std4'){
+    extra += `<p class="note" style="margin-top:10px">Standard 4 dan Skor Pencerapan ialah dua skor berasingan dalam fail data dan nilainya tidak sama.</p>`;
+  } else if(g.id === 'pnc'){
+    const g54 = (isNum(s.std541) ? s.std541 : 0) + (isNum(s.std542) ? s.std542 : 0);
+    extra += `<ul class="insights" style="margin-top:12px">
+      <li><span class="ib info">1</span><span>Kemenjadian Murid (5.1 + 5.2 + 5.3): <b>${fmt(s.km)}</b></span></li>
+      <li><span class="ib info">2</span><span>Pencapaian Guru dan Sekolah (5.4.1 + 5.4.2): <b>${fmt(g54)}</b></span></li>
+      <li><span class="ib up">=</span><span>Skor Pencapaian Kami ${y} (sama dengan Standard 5): <b>${fmt(s.std5)}</b></span></li></ul>
+      <p class="note" style="margin-top:8px">Markah penuh setiap bahagian berbeza antara tahun (pemberat berubah), jadi perubahan bagi setiap bahagian tidak dipaparkan. Rujuk jumlah Pencapaian Kami (sama dengan Standard 5) untuk perbandingan antara tahun.</p>`;
+  }
+  return `
+  <section class="card">
+    <div class="card-h"><div><h2>${esc(g.title)} ${range}</h2><p class="note">${esc(g.sub)}</p></div><span class="hint-chip">Arahkan kursor</span></div>
+    <div class="chart-scroll">${yearChart(cy, mets, 'yg' + g.id + '_', {max:top, noChange:!!g.noChange})}</div>
+    <div class="legend-inline">${cy.map((yy,j) => `<span><i style="background:${pal[j][0]}"></i>${yy}</span>`).join('')}</div>
+    ${extra}
+    <div class="tbl-scroll"><table><thead><tr><th scope="col">Bahagian</th>${cy.map(yy => `<th scope="col" class="${yy === y ? 'cur' : ''}">${yy}</th>`).join('')}${g.noChange ? '' : '<th scope="col">Perubahan</th>'}</tr></thead><tbody>${rows}</tbody></table></div>
+  </section>
+  ${g.noChange ? '' : changeCards(mets, cy, y)}`;
+}
+
+function komponenRingkasan(y, s, cy){
   const mets = METRICS.filter(m => cy.some(yy => isNum(dv(yy, m.k))));
   const dropped = METRICS.filter(m => !mets.includes(m));
   const range = cy.length > 1 ? `${cy[0]} - ${y}` : y;
   const pal = yearColors(cy);
-  // perubahan setiap komponen: tahun pertama yang ada data (dalam julat) kepada tahun dipilih
-  const ch = mets.map(m => {
-    const ys = cy.filter(yy => isNum(dv(yy, m.k)));
-    return (ys.length > 1 && ys[ys.length-1] === y) ? {m, a:ys[0], d:dv(y, m.k) - dv(ys[0], m.k)} : null;
-  }).filter(Boolean).sort((p, q) => q.d - p.d);
-  let hl;
-  if(ch.length){
-    const best = ch[0], worst = ch[ch.length-1];
-    const left = best.d > 0
-      ? `<div class="hl good"><div class="ic">▲</div><div><b>Paling banyak meningkat</b><strong>${esc(best.m.name)}</strong><p>Naik ${best.d.toFixed(2)} mata daripada ${best.a} kepada ${y}.</p></div></div>`
-      : `<div class="hl plain"><div class="ic">–</div><div><b>Paling banyak meningkat</b><strong>Tiada komponen yang meningkat</strong><p>Skor kekal atau menurun berbanding ${cy[0]}.</p></div></div>`;
-    const right = worst.d < 0
-      ? `<div class="hl warn"><div class="ic">▼</div><div><b>Perlu perhatian</b><strong>${esc(worst.m.name)}</strong><p>Turun ${Math.abs(worst.d).toFixed(2)} mata daripada ${worst.a} kepada ${y}.</p></div></div>`
-      : `<div class="hl good"><div class="ic">✓</div><div><b>Perlu perhatian</b><strong>Tiada komponen yang menurun</strong><p>Semua komponen meningkat atau kekal berbanding ${cy[0]}.</p></div></div>`;
-    hl = `<div class="grid g-half">${left}${right}</div>`;
-  } else {
-    hl = `<div class="notice" style="margin-top:14px">${y} ialah tahun pertama dalam data, jadi belum ada perbandingan dengan tahun lepas. Lihat tab ${esc(VIEWS.banding[0])} untuk perkembangan antara tahun.</div>`;
-  }
-  const dnote = dropped.length ? `<p class="note" style="text-align:center;margin-top:8px">${dropped.map(m => m.k === 'skpk' ? 'SKPK tidak dipaparkan kerana sekolah ini tiada skor SKPK (skor kualiti prasekolah; hanya sekolah yang ada prasekolah)' : esc(m.name) + ' tidak dipaparkan kerana tiada data').join('. ')}.</p>` : '';
+  const pra = state.data.school.prasekolah;
+  let hl = changeCards(mets, cy, y);
+  if(!hl) hl = `<div class="notice" style="margin-top:14px">${y} ialah tahun pertama dalam data, jadi belum ada perbandingan dengan tahun lepas. Lihat tab ${esc(VIEWS.banding[0])} untuk perkembangan antara tahun.</div>`;
+  const dnote = dropped.length ? `<p class="note" style="text-align:center;margin-top:8px">${dropped.map(m => m.k === 'skpk'
+    ? (pra === 'TIADA' ? 'SKPK tidak dipaparkan kerana sekolah ini tiada prasekolah (SKPK ialah skor kualiti prasekolah)'
+      : pra === 'ADA' ? 'SKPK tidak dipaparkan kerana tiada skor SKPK bagi sekolah ini walaupun ada prasekolah'
+      : 'SKPK tidak dipaparkan kerana sekolah ini tiada skor SKPK (skor kualiti prasekolah; hanya sekolah yang ada prasekolah)')
+    : esc(m.name) + ' tidak dipaparkan kerana tiada data').join('. ')}.</p>` : '';
   return `
   <section class="card">
-    <div class="card-h"><div><h2>Skor Mengikut Komponen ${range}</h2><p class="note">${cy.length > 1 ? 'Setiap kumpulan ialah satu komponen. Bar yang semakin tinggi ke kanan bermakna skor meningkat.' : 'Skor ' + y + '.'}</p></div><span class="hint-chip">Arahkan kursor</span></div>
+    <div class="card-h"><div><h2>Skor Mengikut Komponen ${range}</h2><p class="note">${cy.length > 1 ? 'Setiap kumpulan ialah satu komponen. Bar yang semakin tinggi ke kanan bermakna skor meningkat. Pencapaian Kami ialah Standard 5.' : 'Skor ' + y + '.'}</p></div><span class="hint-chip">Arahkan kursor</span></div>
     <div class="chart-scroll">${yearChart(cy, mets, 'ygk')}</div>
     <div class="legend-inline">${cy.map((yy,j) => `<span><i style="background:${pal[j][0]}"></i>${yy}</span>`).join('')}</div>
     ${dnote}
@@ -761,10 +845,21 @@ function viewKomponen(){
   ${hl}`;
 }
 
+function viewKomponen(){
+  const {y, s} = vm();
+  const cy = availYears().filter(yy => yy <= y).slice(-5);
+  const tabs = [['ringkasan','Ringkasan'], ...GROUPS.map(g => [g.id, g.tab])];
+  if(!tabs.some(t => t[0] === state.kompTab)) state.kompTab = 'ringkasan';
+  const panels = {ringkasan: komponenRingkasan(y, s, cy)};
+  GROUPS.forEach(g => { panels[g.id] = groupPanel(g, cy, y, s); });
+  return `<div class="seg" role="tablist" aria-label="Pilih paparan skor komponen" style="margin-top:0">${tabs.map(([k, label]) => `<button type="button" role="tab" class="${k === state.kompTab ? 'on' : ''}" aria-selected="${k === state.kompTab}" data-ktab="${k}">${esc(label)}</button>`).join('')}</div>
+    ${tabs.map(([k]) => `<div class="kpanel ${k === state.kompTab ? '' : 'hidden'}" data-kp="${k}" role="tabpanel">${panels[k]}</div>`).join('')}`;
+}
+
 /* ---------- paparan: perbandingan ---------- */
 function viewBanding(){
   const ys = availYears();
-  const rowKeys = ['std5','km','peningkatan','skpk','pengurusan','pencerapan','kekuatan','pengurusanKami'];
+  const rowKeys = ['std5','km','peningkatan','skpk','pengurusan','std4','pencerapan','kekuatan','pengurusanKami'];
   const body = rowKeys.map(k => {
     const m = MET[k], u = m.unit || '';
     const cells = YEARS.map(yy => {
@@ -818,9 +913,9 @@ function viewBanding(){
 /* ---------- paparan: butiran skor ---------- */
 function viewButiran(){
   const {y, s, p, py} = vm();
-  const rows = ['std5','km','peningkatan','skpk','pengurusan','pencerapan','kekuatan','pengurusanKami'].map(k => {
+  const rows = ['std5','km','peningkatan','skpk','pengurusan','std4','pencerapan','kekuatan','pengurusanKami'].map(k => {
     const m = MET[k], u = m.unit || '', v = s[k];
-    if(!isNum(v)) return `<tr><td>${m.name}</td><td class="dash" colspan="3">Tiada data untuk sekolah ini</td></tr>`;
+    if(!isNum(v)) return `<tr><td>${m.name}</td><td class="dash" colspan="3">${k === 'skpk' && state.data.school.prasekolah === 'TIADA' ? 'Tiada prasekolah' : 'Tiada data untuk sekolah ini'}</td></tr>`;
     const pv = p ? p[k] : null;
     const d = (k !== 'peningkatan' && isNum(pv)) ? v - pv : null;
     const tip = [m.name, `${y}: ${fmt(v)}${u}`, isNum(pv) ? `${py}: ${fmt(pv)}${u}` : '', isNum(d) ? `Perubahan: ${sgn(d)} mata` : ''].filter(Boolean).join('|');
@@ -832,6 +927,18 @@ function viewButiran(){
     <div class="tbl-scroll"><table>
       <thead><tr><th scope="col">Komponen</th><th scope="col">Skor ${y}</th><th scope="col">${p ? 'Skor ' + py : 'Tahun Lepas'}</th><th scope="col">Perubahan</th></tr></thead>
       <tbody>${rows}</tbody>
+    </table></div>
+  </section>
+  <section class="card" style="margin-top:14px">
+    <div class="card-h"><div><h2>Butiran Standard dan Bahagian ${y}</h2><p class="note">Skor A1 - A9 dan Standard 5.x ialah markah; Standard 1 - 4 ialah skor 0 - 100.</p></div></div>
+    <div class="tbl-scroll"><table>
+      <thead><tr><th scope="col">Bahagian</th><th scope="col">Skor ${y}</th><th scope="col">${p ? 'Skor ' + py : 'Tahun Lepas'}</th><th scope="col">Perubahan</th></tr></thead>
+      <tbody>${GROUPS.map(g => `<tr class="grow"><td colspan="4">${esc(g.title)}</td></tr>` + g.items.map(m => {
+        const v = mraw(y, m);
+        if(!isNum(v)) return `<tr><td>${esc(m.name)}</td><td class="dash" colspan="3">Tiada data</td></tr>`;
+        const pv = p ? mraw(py, m) : null, d = (isNum(pv) && !m.pts) ? v - pv : null;
+        return `<tr><td>${esc(m.name)}</td><td>${fmt(v)}</td><td>${isNum(pv) ? fmt(pv) : '–'}</td><td class="${!isNum(d) || Math.abs(d) < 0.005 ? 'dash' : d > 0 ? 'up' : 'down'}">${isNum(d) ? `${Math.abs(d) < 0.005 ? '▬' : d > 0 ? '▲' : '▼'} ${Math.abs(d).toFixed(2)}` : '–'}</td></tr>`;
+      }).join('')).join('')}</tbody>
     </table></div>
   </section>`;
 }
@@ -926,6 +1033,13 @@ document.addEventListener('keydown', e => { if(e.key === 'Escape'){ hideTip(); i
 document.addEventListener('click', e => {
   const th = e.target.closest('.theme-toggle');
   if(th){ setTheme(currentTheme() === 'dark' ? 'light' : 'dark'); if(tip.classList.contains('show')) showTip(th, mx, my); return; }
+  const kt = e.target.closest('[data-ktab]');
+  if(kt){
+    state.kompTab = kt.dataset.ktab;
+    $$('[data-ktab]').forEach(b => { const on = b.dataset.ktab === state.kompTab; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
+    $$('.kpanel').forEach(pn => pn.classList.toggle('hidden', pn.dataset.kp !== state.kompTab));
+    return;
+  }
   const adm = e.target.closest('[data-adm]');
   if(adm && window.PPDT && window.PPDT.admin){ window.PPDT.admin.show(adm.dataset.adm); return; }
   const nav = e.target.closest('.nav-link');

@@ -185,7 +185,7 @@
     });
   }
 
-  /* ---------- muat naik ---------- */
+  /* ---------- kemas kini data (tanpa pangkalan data) ---------- */
   function loadScript(src) {
     return new Promise((res, rej) => {
       if ($(`script[data-src="${src}"]`)) return res();
@@ -197,33 +197,46 @@
     if (!window.XLSX) await loadScript('/vendor/xlsx.mini.min.js');
     if (!window.PPDImport) await loadScript('/js/import-parser.js');
   }
+  async function currentData() {
+    if (!S.all) S.all = (await call('export')).schools;
+    return S.all;
+  }
+  function downloadText(name, text, type) {
+    const blob = new Blob([text], { type: type || 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
 
   function renderUpload() {
     const m = S.meta;
     const stats = m.years.map((y) => `<div class="stat"><span>Data ${y}</span><b>${m.counts[y] || 0}</b><span>sekolah</span></div>`).join('');
-    const storage = m.storage ? '' : `
-      <div class="banner warn"><b>Storan belum disambungkan.</b> Anda boleh memilih dan menyemak fail, tetapi data belum boleh disimpan. Untuk menghidupkannya:
-        <ol><li>Di Vercel, buka projek ini, pilih <b>Storage</b>, kemudian <b>Create Database</b> dan pilih <b>Upstash for Redis</b> (pelan percuma).</li>
-        <li>Pilih <b>Connect to Project</b> untuk projek ini.</li><li><b>Redeploy</b> projek, kemudian muat naik semula di halaman ini.</li></ol></div>`;
     $('#adminUpload').innerHTML = `
-      ${topbar('Muat Naik Data', 'Kemas kini data semua sekolah daripada fail Excel')}
-      ${storage}
-      <section class="card" style="margin-top:14px">
-        <div class="card-h"><div><h2>Data Semasa</h2><p class="note">${m.updatedAt ? 'Dikemas kini terakhir: ' + esc(fmtDate(m.updatedAt)) : 'Masih menggunakan data asal yang disertakan bersama aplikasi.'}</p></div></div>
+      ${topbar('Kemas Kini Data', 'Sediakan data baharu daripada fail Excel')}
+      <section class="card" style="margin-top:20px">
+        <div class="card-h"><div><h2>Data Semasa</h2><p class="note">Data yang sedang digunakan oleh dashboard (fail <b>api/_data/schools.json</b> dalam GitHub).</p></div></div>
         <div class="stat-grid">${stats}</div>
-        <div class="adm-actions">
-          <button type="button" class="btn-ghost small" id="btnExport">Muat turun sandaran (JSON)</button>
-          <button type="button" class="btn-ghost small" id="btnRestore" ${m.canRestore ? '' : 'disabled'}>Pulihkan versi sebelumnya</button>
-        </div>
+        <div class="adm-actions"><button type="button" class="btn-ghost small" id="btnExport">Muat turun data semasa (JSON)</button></div>
         <p class="adm-msg hidden" id="upMsg" role="alert"></p>
       </section>
       <section class="card" style="margin-top:14px">
-        <div class="card-h"><div><h2>Muat Naik Fail Excel</h2><p class="note">Format yang disokong: fail Excel (.xlsx) dengan susunan lajur seperti fail 2025, 2024 atau 2023. Anda boleh pilih beberapa fail serentak.</p></div></div>
+        <div class="card-h"><div><h2><span class="stepno">1</span> Pilih fail Excel</h2><p class="note">Fail Excel (.xlsx) dengan susunan lajur seperti fail 2025, 2024 atau 2023. Anda boleh pilih beberapa fail serentak. Fail dibaca di pelayar anda sahaja dan tidak dihantar ke mana-mana.</p></div></div>
         <label class="drop" id="drop" for="upFile" tabindex="0"><b>Klik untuk pilih fail Excel atau seret fail ke sini</b><span>.xlsx sahaja</span></label>
         <input type="file" id="upFile" accept=".xlsx" multiple class="sr">
         <div id="fileList"></div>
+      </section>
+      <section class="card" style="margin-top:14px">
+        <div class="card-h"><div><h2><span class="stepno">2</span> Sediakan fail data</h2><p class="note">Data baharu digabungkan dengan data semasa. Sekolah yang tiada dalam fail tidak diubah, dan tahun yang sama akan digantikan.</p></div></div>
         <div class="adm-actions" id="upActions"></div>
         <div id="upResult"></div>
+      </section>
+      <section class="card" style="margin-top:14px">
+        <div class="card-h"><div><h2><span class="stepno">3</span> Muat naik ke GitHub</h2><p class="note">Langkah ini mengemas kini dashboard untuk semua sekolah.</p></div></div>
+        <ol class="steps">
+          <li>Buka repositori GitHub projek ini, kemudian masuk ke folder <b>api</b> dan <b>_data</b>.</li>
+          <li>Klik <b>Add file</b>, pilih <b>Upload files</b>, seret fail <b>schools.json</b> yang dimuat turun tadi (nama mesti sama, ia menggantikan fail lama), kemudian klik <b>Commit changes</b>.</li>
+          <li>Vercel akan deploy semula secara automatik (kira-kira 1 minit). Selepas itu muat semula dashboard.</li>
+        </ol>
+        <p class="note">Versi lama kekal dalam sejarah GitHub (butang <b>History</b> pada fail itu) jika anda perlu mengembalikannya.</p>
       </section>`;
     P.applyThemeUI();
     renderFiles();
@@ -234,13 +247,12 @@
     ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
     drop.addEventListener('drop', (e) => addFiles(Array.from(e.dataTransfer.files)));
     $('#btnExport').addEventListener('click', doExport);
-    $('#btnRestore').addEventListener('click', doRestore);
   }
   function upMsg(text, ok) { const el = $('#upMsg'); if (!el) return; el.textContent = text || ''; el.className = 'adm-msg' + (text ? (ok ? ' ok' : ' err') : ' hidden'); }
 
   async function addFiles(files) {
     if (!files.length) return;
-    $('#upResult').innerHTML = '';
+    S.out = null; const rs = $('#upResult'); if (rs) rs.innerHTML = '';
     try { await ensureLibs(); } catch (e) { upMsg(e.message, false); return; }
     for (const f of files) {
       const entry = { id: Math.random().toString(36).slice(2), name: f.name, res: null, year: '' };
@@ -284,53 +296,42 @@
         <button type="button" class="btn-ghost small" data-rm="${f.id}">Buang</button></div></div>`;
     }).join('');
     const okCount = S.files.filter((f) => f.res && f.res.ok).length, issues = fileIssues();
-    act.innerHTML = S.files.length ? `<button type="button" class="btn-fill" id="btnSave" ${okCount && !issues.length && !S.saving && S.meta.storage ? '' : 'disabled'}>${S.saving ? 'Menyimpan…' : 'Simpan dan kemas kini data'}</button>
-      <button type="button" class="btn-ghost" id="btnClear">Kosongkan senarai</button>
-      ${issues.length ? `<span class="adm-hint">${esc(issues[0])}</span>` : (!S.meta.storage && okCount ? '<span class="adm-hint">Sambungkan storan dahulu untuk menyimpan.</span>' : '')}` : '';
-    $$('[data-rm]', list).forEach((b) => b.addEventListener('click', () => { S.files = S.files.filter((f) => f.id !== b.dataset.rm); renderFiles(); }));
-    $$('[data-year]', list).forEach((s) => s.addEventListener('change', () => { S.files.find((f) => f.id === s.dataset.year).year = s.value; renderFiles(); }));
-    const save = $('#btnSave'); if (save) save.addEventListener('click', doSave);
-    const clr = $('#btnClear'); if (clr) clr.addEventListener('click', () => { S.files = []; $('#upResult').innerHTML = ''; renderFiles(); });
+    act.innerHTML = `<button type="button" class="btn-fill" id="btnPrep" ${okCount && !issues.length ? '' : 'disabled'}>Sediakan schools.json</button>
+      ${S.files.length ? '<button type="button" class="btn-ghost" id="btnClear">Kosongkan senarai</button>' : ''}
+      <span class="adm-hint">${issues.length ? esc(issues[0]) : (!S.files.length ? 'Pilih fail Excel dahulu (langkah 1).' : '')}</span>`;
+    $$('[data-rm]', list).forEach((b) => b.addEventListener('click', () => { S.files = S.files.filter((f) => f.id !== b.dataset.rm); S.out = null; $('#upResult').innerHTML = ''; renderFiles(); }));
+    $$('[data-year]', list).forEach((s) => s.addEventListener('change', () => { S.files.find((f) => f.id === s.dataset.year).year = s.value; S.out = null; $('#upResult').innerHTML = ''; renderFiles(); }));
+    const prep = $('#btnPrep'); if (prep) prep.addEventListener('click', doPrepare);
+    const clr = $('#btnClear'); if (clr) clr.addEventListener('click', () => { S.files = []; S.out = null; $('#upResult').innerHTML = ''; renderFiles(); });
   }
 
-  async function doSave() {
+  async function doPrepare() {
     const ok = S.files.filter((f) => f.res && f.res.ok);
-    const years = ok.map((f) => f.year).sort();
-    if (!window.confirm(`Simpan data tahun ${years.join(', ')}? Data tahun tersebut bagi sekolah dalam fail akan digantikan. Anda boleh memulihkan versi sebelumnya kemudian.`)) return;
-    S.saving = true; renderFiles(); $('#upResult').innerHTML = '';
+    const box = $('#upResult'); box.innerHTML = '';
     try {
-      const r = await call('import', { uploads: ok.map((f) => ({ year: f.year, rows: f.res.rows })) });
-      S.files = []; S.all = null; S.sy = '';
-      await refresh();
-      renderUpload();
-      $('#upResult').innerHTML = `<div class="banner ok"><b>Data berjaya dikemas kini.</b><ul>${r.summary.map((s) => `<li>Tahun ${esc(s.year)}: ${s.updated} sekolah dikemas kini${s.added ? `, ${s.added} sekolah baharu ditambah` : ''}.</li>`).join('')}</ul>Sekolah yang tiada dalam fail tidak diubah. Perubahan terus kelihatan pada dashboard sekolah.</div>`;
+      await ensureLibs();
+      const cur = await currentData();
+      const out = window.PPDImport.merge(cur, ok.map((f) => ({ year: f.year, rows: f.res.rows })));
+      S.out = { json: JSON.stringify(out.schools), summary: out.summary, n: out.schools.length };
+      box.innerHTML = `<div class="banner ok"><b>Fail data sudah sedia.</b> Jumlah ${S.out.n} sekolah.<ul>${out.summary.map((s) => `<li>Tahun ${esc(s.year)}: ${s.updated} sekolah dikemas kini${s.added ? `, ${s.added} sekolah baharu ditambah` : ''}.</li>`).join('')}</ul>
+        <div class="adm-actions"><button type="button" class="btn-fill" id="btnDl">Muat turun schools.json</button></div>
+        Seterusnya, lakukan langkah 3 di bawah untuk memuat naik fail ini ke GitHub.</div>`;
+      $('#btnDl').addEventListener('click', () => downloadText('schools.json', S.out.json));
     } catch (e) {
-      S.saving = false; renderFiles();
-      $('#upResult').innerHTML = `<div class="banner err"><b>Gagal menyimpan.</b> ${esc(e.message)}</div>`;
+      box.innerHTML = `<div class="banner err"><b>Tidak dapat menyediakan fail.</b> ${esc(e.message)}</div>`;
     }
-    S.saving = false;
   }
   async function doExport() {
-    try {
-      const r = await call('export');
-      const blob = new Blob([JSON.stringify(r, null, 1)], { type: 'application/json' });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-      a.download = `sandaran-data-ppd-tuaran-${new Date().toISOString().slice(0, 10)}.json`;
-      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-    } catch (e) { upMsg(e.message, false); }
-  }
-  async function doRestore() {
-    if (!window.confirm('Pulihkan data kepada versi sebelum muat naik terakhir? Data semasa akan disimpan sebagai versi sebelumnya.')) return;
-    try { await call('restore'); S.all = null; await refresh(); renderUpload(); upMsg('Data dipulihkan kepada versi sebelumnya.', true); }
+    try { downloadText(`data-semasa-ppd-tuaran-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(await currentData())); }
     catch (e) { upMsg(e.message, false); }
   }
 
   /* ---------- statistik keseluruhan ---------- */
   const SMET = [
-    { k: 'std5', name: 'Skor Keseluruhan Standard 5', short: ['Standard 5'], grad: ['#2b4eea', '#5b8cff'] },
+    { k: 'std5', name: 'Skor Pencapaian Kami (Standard 5)', short: ['Pencapaian', 'Kami (Std 5)'], grad: ['#2b4eea', '#5b8cff'] },
     { k: 'km', name: 'Kemenjadian Murid', short: ['Kemenjadian', 'Murid'], grad: ['#6d28d9', '#a678ff'] },
     { k: 'pengurusan', name: 'Skor Pengurusan (Standard 1 - 3.3)', short: ['Pengurusan', 'Std 1 - 3.3'], grad: ['#f08a00', '#ffbe3d'] },
-    { k: 'pencerapan', name: 'Skor Pencerapan', short: ['Pencerapan'], grad: ['#0e9f8e', '#4fe0cf'] },
+    { k: 'std4', name: 'Standard 4 (Kualiti PdPc)', short: ['Std 4'], grad: ['#0e9f8e', '#4fe0cf'] },
     { k: 'skpk', name: 'Skor SKPK', short: ['SKPK'], grad: ['#d6336c', '#ff7aa8'] },
     { k: 'kekuatan', name: 'Skor Kekuatan Kami', short: ['Kekuatan', 'Kami'], grad: ['#0f9d58', '#4ade80'] },
     { k: 'pengurusanKami', name: 'Skor Pengurusan Kami', short: ['Pengurusan', 'Kami'], grad: ['#0e7fa8', '#22d3ee'] },
@@ -644,6 +645,6 @@
     else if (which === 'stats') { showStats(); }
     else { renderList(); P.setMode('list'); }
   };
-  A.reset = function () { S.schools = []; S.meta = null; S.all = null; S.sy = ''; S.sj = ''; S.files = []; S.q = S.jenis = S.per = S.taraf = ''; };
+  A.reset = function () { S.schools = []; S.meta = null; S.sy = ''; S.sj = ''; S.files = []; S.q = S.jenis = S.per = S.taraf = ''; };
   P.admin = A;
 })();
