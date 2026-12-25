@@ -328,13 +328,12 @@
 
   /* ---------- statistik keseluruhan ---------- */
   const SMET = [
-    { k: 'std5', name: 'Skor Pencapaian Kami (Standard 5)', short: ['Pencapaian', 'Kami (Std 5)'], grad: ['#2b4eea', '#5b8cff'] },
-    { k: 'km', name: 'Kemenjadian Murid', short: ['Kemenjadian', 'Murid'], grad: ['#6d28d9', '#a678ff'] },
-    { k: 'pengurusan', name: 'Skor Pengurusan (Standard 1 - 3.3)', short: ['Pengurusan', 'Std 1 - 3.3'], grad: ['#f08a00', '#ffbe3d'] },
-    { k: 'std4', name: 'Standard 4 (Kualiti PdPc)', short: ['Std 4'], grad: ['#0e9f8e', '#4fe0cf'] },
-    { k: 'skpk', name: 'Skor SKPK', short: ['SKPK'], grad: ['#d6336c', '#ff7aa8'] },
     { k: 'kekuatan', name: 'Skor Kekuatan Kami', short: ['Kekuatan', 'Kami'], grad: ['#0f9d58', '#4ade80'] },
+    { k: 'skpk', name: 'Skor SKPK', short: ['SKPK'], grad: ['#d6336c', '#ff7aa8'] },
     { k: 'pengurusanKami', name: 'Skor Pengurusan Kami', short: ['Pengurusan', 'Kami'], grad: ['#0e7fa8', '#22d3ee'] },
+    { k: 'std4', name: 'Standard 4 (Kualiti PdPc)', short: ['Std 4'], grad: ['#0e9f8e', '#4fe0cf'] },
+    { k: 'std5', name: 'Skor Pencapaian Kami (Standard 5)', short: ['Pencapaian', 'Kami (Std 5)'], grad: ['#2b4eea', '#5b8cff'] },
+    { k: 'km', name: 'Kemenjadian Murid (Standard 5.1, 5.2 dan 5.3)', short: ['Kemenjadian', 'Murid'], grad: ['#6d28d9', '#a678ff'] },
   ];
   const SM = Object.fromEntries(SMET.map((m) => [m.k, m]));
   const TARAF_RANK = { 'PERLU TINDAKAN SEGERA': 0, 'SEDERHANA': 1, 'BAIK K3': 2, 'BAIK': 2.5, 'BAIK K2': 3, 'BAIK K1': 4, 'CEMERLANG K2': 5, 'CEMERLANG': 5, 'CEMERLANG K1': 6 };

@@ -533,18 +533,18 @@ const STORE_KEY = 'ppdt_kod_sekolah', THEME_KEY = 'ppdt_theme';
 let YEARS = [];
 const rangeLbl = () => YEARS.length > 1 ? `${YEARS[0]} - ${YEARS[YEARS.length-1]}` : (YEARS[0] || '');
 
-const METRICS = [
-  {k:'std5', name:'Skor Pencapaian Kami (Standard 5)', short:['Pencapaian','Kami (Std 5)'], color:'#3b82f6', grad:['#2b4eea','#5b8cff']},
-  {k:'km', name:'Kemenjadian Murid', short:['Kemenjadian','Murid'], color:'#a066ff', grad:['#6d28d9','#a678ff']},
-  {k:'pengurusan', name:'Skor Pengurusan (Standard 1 - 3.3)', short:['Pengurusan','Std 1 - 3.3'], color:'#f59e0b', grad:['#f08a00','#ffbe3d']},
-  {k:'std4', name:'Standard 4 (Kualiti PdPc)', short:['Std 4'], color:'#14b8a6', grad:['#0e9f8e','#4fe0cf']},
-  {k:'skpk', name:'Skor SKPK', short:['SKPK'], color:'#ec4899', grad:['#d6336c','#ff7aa8']},
+const METRICS = [   // susunan carta: Kekuatan Kami, SKPK, Pengurusan Kami, Std 4, Pencapaian Kami (Std 5), Kemenjadian Murid
   {k:'kekuatan', name:'Skor Kekuatan Kami', short:['Kekuatan','Kami'], color:'#22c55e', grad:['#0f9d58','#4ade80']},
-  {k:'pengurusanKami', name:'Skor Pengurusan Kami', short:['Pengurusan','Kami'], color:'#06b6d4', grad:['#0e7fa8','#22d3ee']}
+  {k:'skpk', name:'Skor SKPK', short:['SKPK'], color:'#ec4899', grad:['#d6336c','#ff7aa8']},
+  {k:'pengurusanKami', name:'Skor Pengurusan Kami', short:['Pengurusan','Kami'], color:'#06b6d4', grad:['#0e7fa8','#22d3ee']},
+  {k:'std4', name:'Standard 4 (Kualiti PdPc)', short:['Std 4'], color:'#14b8a6', grad:['#0e9f8e','#4fe0cf']},
+  {k:'std5', name:'Skor Pencapaian Kami (Standard 5)', short:['Pencapaian','Kami (Std 5)'], color:'#3b82f6', grad:['#2b4eea','#5b8cff']},
+  {k:'km', name:'Kemenjadian Murid (Standard 5.1, 5.2 dan 5.3)', short:['Kemenjadian','Murid','(Std 5.1 - 5.3)'], color:'#a066ff', grad:['#6d28d9','#a678ff']}
 ];
 const MET = Object.fromEntries(METRICS.map(m => [m.k, m]));
 MET.peningkatan = {k:'peningkatan', name:'% Peningkatan Kemenjadian Murid', unit:'%'};
 MET.pencerapan = {k:'pencerapan', name:'Skor Pencerapan'};
+MET.pengurusan = {k:'pengurusan', name:'Skor Pengurusan (Standard 1 - 3.3)'};
 
 const TARAF_COLOR = {
   'CEMERLANG K1':'#7c3aed','CEMERLANG K2':'#16a34a','CEMERLANG':'#16a34a',
@@ -822,6 +822,16 @@ function groupPanel(g, cy, y, s){
   ${g.noChange ? '' : changeCards(mets, cy, y)}`;
 }
 
+function droppedNote(dropped){
+  if(!dropped.length) return '';
+  const pra = state.data.school.prasekolah;
+  return `<p class="note" style="text-align:center;margin-top:8px">${dropped.map(m => m.k === 'skpk'
+    ? (pra === 'TIADA' ? 'SKPK tidak dipaparkan kerana sekolah ini tiada prasekolah (SKPK ialah skor kualiti prasekolah)'
+      : pra === 'ADA' ? 'SKPK tidak dipaparkan kerana tiada skor SKPK bagi sekolah ini walaupun ada prasekolah'
+      : 'SKPK tidak dipaparkan kerana sekolah ini tiada skor SKPK (skor kualiti prasekolah; hanya sekolah yang ada prasekolah)')
+    : esc(m.name) + ' tidak dipaparkan kerana tiada data').join('. ')}.</p>`;
+}
+
 function komponenRingkasan(y, s, cy){
   const mets = METRICS.filter(m => cy.some(yy => isNum(dv(yy, m.k))));
   const dropped = METRICS.filter(m => !mets.includes(m));
@@ -830,11 +840,7 @@ function komponenRingkasan(y, s, cy){
   const pra = state.data.school.prasekolah;
   let hl = changeCards(mets, cy, y);
   if(!hl) hl = `<div class="notice" style="margin-top:14px">${y} ialah tahun pertama dalam data, jadi belum ada perbandingan dengan tahun lepas. Lihat tab ${esc(VIEWS.banding[0])} untuk perkembangan antara tahun.</div>`;
-  const dnote = dropped.length ? `<p class="note" style="text-align:center;margin-top:8px">${dropped.map(m => m.k === 'skpk'
-    ? (pra === 'TIADA' ? 'SKPK tidak dipaparkan kerana sekolah ini tiada prasekolah (SKPK ialah skor kualiti prasekolah)'
-      : pra === 'ADA' ? 'SKPK tidak dipaparkan kerana tiada skor SKPK bagi sekolah ini walaupun ada prasekolah'
-      : 'SKPK tidak dipaparkan kerana sekolah ini tiada skor SKPK (skor kualiti prasekolah; hanya sekolah yang ada prasekolah)')
-    : esc(m.name) + ' tidak dipaparkan kerana tiada data').join('. ')}.</p>` : '';
+  const dnote = droppedNote(dropped);
   return `
   <section class="card">
     <div class="card-h"><div><h2>Skor Mengikut Komponen ${range}</h2><p class="note">${cy.length > 1 ? 'Setiap kumpulan ialah satu komponen. Bar yang semakin tinggi ke kanan bermakna skor meningkat. Pencapaian Kami ialah Standard 5.' : 'Skor ' + y + '.'}</p></div><span class="hint-chip">Arahkan kursor</span></div>
@@ -859,7 +865,8 @@ function viewKomponen(){
 /* ---------- paparan: perbandingan ---------- */
 function viewBanding(){
   const ys = availYears();
-  const rowKeys = ['std5','km','peningkatan','skpk','pengurusan','std4','pencerapan','kekuatan','pengurusanKami'];
+  const bm = METRICS.filter(m => chartYears().some(yy => isNum(dv(yy, m.k))));
+  const rowKeys = ['kekuatan','skpk','pengurusanKami','std4','std5','km','peningkatan','pengurusan','pencerapan'];
   const body = rowKeys.map(k => {
     const m = MET[k], u = m.unit || '';
     const cells = YEARS.map(yy => {
@@ -897,8 +904,9 @@ function viewBanding(){
   return `
   <section class="card">
     <div class="card-h"><div><h2>Skor Mengikut Tahun</h2><p class="note">Setiap kumpulan ialah satu komponen. Bar yang semakin tinggi dari kiri ke kanan bermakna skor meningkat.</p></div><span class="hint-chip">Arahkan kursor</span></div>
-    <div class="chart-scroll">${yearChart(null, null, 'ygb')}</div>
+    <div class="chart-scroll">${yearChart(null, bm, 'ygb')}</div>
     <div class="legend-inline">${chartYears().map((yy,j) => `<span><i style="background:${yearColors()[j][0]}"></i>${yy}</span>`).join('')}</div>
+    ${droppedNote(METRICS.filter(m => !bm.includes(m)))}
   </section>
   ${hlUp || hlDown ? `<div class="grid g-half">${hlUp}${hlDown}</div>` : ''}
   <section class="card" style="margin-top:14px">
@@ -913,7 +921,7 @@ function viewBanding(){
 /* ---------- paparan: butiran skor ---------- */
 function viewButiran(){
   const {y, s, p, py} = vm();
-  const rows = ['std5','km','peningkatan','skpk','pengurusan','std4','pencerapan','kekuatan','pengurusanKami'].map(k => {
+  const rows = ['kekuatan','skpk','pengurusanKami','std4','std5','km','peningkatan','pengurusan','pencerapan'].map(k => {
     const m = MET[k], u = m.unit || '', v = s[k];
     if(!isNum(v)) return `<tr><td>${m.name}</td><td class="dash" colspan="3">${k === 'skpk' && state.data.school.prasekolah === 'TIADA' ? 'Tiada prasekolah' : 'Tiada data untuk sekolah ini'}</td></tr>`;
     const pv = p ? p[k] : null;
