@@ -69,6 +69,8 @@ module.exports = async (req, res) => {
       const schools = ds.schools.map((s) => {
         const ys = Object.keys(s.years || {}).sort();
         const ly = ys[ys.length - 1];
+        const tarafByYear = {};
+        for (const y of ys) tarafByYear[y] = s.years[y] ? (s.years[y].taraf || null) : null;
         return {
           kod: s.kod,
           nama: s.nama,
@@ -76,6 +78,7 @@ module.exports = async (req, res) => {
           peringkat: s.peringkat,
           latestYear: ly || null,
           taraf: ly ? s.years[ly].taraf : null,
+          tarafByYear,
         };
       });
       return res.status(200).json({

@@ -6,7 +6,7 @@
   const { $, $$, esc, isNum } = P;
   const A = {};
 
-  const S = { schools: [], meta: null, q: '', jenis: '', per: '', taraf: '', sel: -1, items: [], files: [], saving: false };
+  const S = { schools: [], meta: null, q: '', tahun: '', jenis: '', per: '', taraf: '', sel: -1, items: [], files: [], saving: false };
 
   const JENIS_DESC = { 'SK': 'Sekolah Kebangsaan', 'SMK': 'Sekolah Menengah Kebangsaan', 'SJK(C)': 'Sekolah Jenis Kebangsaan (Cina)', 'SJK(T)': 'Sekolah Jenis Kebangsaan (Tamil)' };
   const TARAF_ORDER = ['CEMERLANG K1', 'CEMERLANG K2', 'CEMERLANG', 'BAIK K1', 'BAIK K2', 'BAIK K3', 'BAIK', 'SEDERHANA', 'PERLU TINDAKAN SEGERA'];
@@ -45,10 +45,37 @@
     const w = hay(s), kod = s.kod.toLowerCase();
     return toks.every((t) => w.some((x) => x.startsWith(t)) || (t.length >= 3 && kod.includes(t)));
   }
+  function activeYear() {
+    const years = (S.meta && S.meta.years) || [];
+    if (S.tahun && years.includes(S.tahun)) return S.tahun;
+    return years[years.length - 1] || '';
+  }
+  function hasYearData(s, y) {
+    if (!y) return true;
+    if (s.tarafByYear) return Object.prototype.hasOwnProperty.call(s.tarafByYear, y);
+    if (S.all) {
+      const full = S.all.find((x) => x.kod === s.kod);
+      return Boolean(full && full.years && full.years[y]);
+    }
+    return true;
+  }
+  function tarafForYear(s, y) {
+    if (y && s.tarafByYear) return Object.prototype.hasOwnProperty.call(s.tarafByYear, y) ? s.tarafByYear[y] : null;
+    if (y && S.all) {
+      const full = S.all.find((x) => x.kod === s.kod);
+      if (full && full.years && full.years[y]) return full.years[y].taraf || null;
+      return null;
+    }
+    return s.taraf || null;
+  }
   function filtered() {
-    const toks = tokens();
+    const toks = tokens(), y = activeYear();
     const list = S.schools.filter((s) =>
-      (!S.jenis || s.jenis === S.jenis) && (!S.per || s.peringkat === S.per) && (!S.taraf || s.taraf === S.taraf) && (!toks.length || matchTokens(s, toks)));
+      hasYearData(s, y) &&
+      (!S.jenis || s.jenis === S.jenis) &&
+      (!S.per || s.peringkat === S.per) &&
+      (!S.taraf || tarafForYear(s, y) === S.taraf) &&
+      (!toks.length || matchTokens(s, toks)));
     const first = toks[0];
     const rank = (s) => (first && words(s.jenis)[0] === first ? 0 : 1);
     return list.sort((a, b) => rank(a) - rank(b) || a.nama.localeCompare(b.nama));
@@ -66,10 +93,13 @@
 
   /* ---------- senarai sekolah ---------- */
   function renderList() {
-    const m = S.meta, ly = m.years[m.years.length - 1];
+    const m = S.meta, years = (m && m.years) || [], ly = activeYear();
+    S.tahun = ly;
     const uniq = (k) => [...new Set(S.schools.map((s) => s[k]).filter(Boolean))].sort();
-    const tarafs = [...new Set(S.schools.map((s) => s.taraf).filter(Boolean))].sort((a, b) => (TARAF_ORDER.indexOf(a) + 99) % 99 - (TARAF_ORDER.indexOf(b) + 99) % 99);
+    const tarafs = [...new Set(S.schools.map((s) => tarafForYear(s, ly)).filter(Boolean))].sort((a, b) => (TARAF_ORDER.indexOf(a) + 99) % 99 - (TARAF_ORDER.indexOf(b) + 99) % 99);
+    if (S.taraf && !tarafs.includes(S.taraf)) S.taraf = '';
     const opts = (arr, cur, all, fmtFn) => `<option value="">${all}</option>` + arr.map((v) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(fmtFn ? fmtFn(v) : v)}</option>`).join('');
+    const yearOpts = [...years].reverse().map((v) => `<option value="${esc(v)}" ${v === ly ? 'selected' : ''}>${esc(v)}</option>`).join('');
     $('#adminHome').innerHTML = `
       ${topbar('Panel Admin', 'Cari dan buka dashboard mana-mana sekolah', `<div class="pill"><span>Jumlah sekolah</span><b>${S.schools.length}</b></div>`)}
       <p class="adm-msg hidden" id="admMsg" role="alert"></p>
@@ -80,6 +110,7 @@
           <ul class="sug hidden" id="admSug" role="listbox"></ul>
         </div>
         <div class="adm-filters">
+          <label class="fsel"><span>Tahun</span><select id="fTahun">${yearOpts}</select></label>
           <label class="fsel"><span>Jenis</span><select id="fJenis">${opts(uniq('jenis'), S.jenis, 'Semua jenis')}</select></label>
           <label class="fsel"><span>Peringkat</span><select id="fPer">${opts(uniq('peringkat'), S.per, 'Semua peringkat', nice)}</select></label>
           <label class="fsel"><span>Taraf ${esc(ly || '')}</span><select id="fTaraf">${opts(tarafs, S.taraf, 'Semua taraf', nice)}</select></label>
@@ -99,19 +130,23 @@
   }
 
   function renderRows() {
-    const list = filtered(), total = S.schools.length;
-    const active = S.q.trim() || S.jenis || S.per || S.taraf;
-    $('#admCount').textContent = `Menunjukkan ${list.length} daripada ${total} sekolah${active ? ' • tapisan aktif' : ''}`;
+    const y = activeYear(), list = filtered(), total = S.schools.length;
+    const years = (S.meta && S.meta.years) || [], latest = years[years.length - 1] || '';
+    const active = S.q.trim() || S.jenis || S.per || S.taraf || (y && latest && y !== latest);
+    $('#admCount').textContent = `Menunjukkan ${list.length} daripada ${total} sekolah${y ? ` (${y})` : ''}${active ? ' • tapisan aktif' : ''}`;
     const toks = tokens();
-    $('#admRows').innerHTML = list.length ? list.map((s) => `
+    $('#admRows').innerHTML = list.length ? list.map((s) => {
+      const tf = tarafForYear(s, y);
+      return `
       <tr class="clickable" data-kod="${esc(s.kod)}">
         <td class="l mono">${highlight(s.kod, toks)}</td>
         <td class="l">${highlight(s.nama, toks)}</td>
         <td>${highlight(s.jenis || '–', toks)}</td>
         <td>${esc(nice(s.peringkat))}</td>
-        <td>${s.taraf ? `<span class="tpill" style="background:${TARAF_COLOR[s.taraf] || '#64748b'}">${esc(nice(s.taraf))}</span>` : '<span class="dash">–</span>'}</td>
+        <td>${tf ? `<span class="tpill" style="background:${TARAF_COLOR[tf] || '#64748b'}">${esc(nice(tf))}</span>` : '<span class="dash">–</span>'}</td>
         <td class="r"><button type="button" class="btn-open" data-open="${esc(s.kod)}">Buka</button></td>
-      </tr>`).join('') : '<tr><td colspan="6" class="dash" style="padding:28px">Tiada sekolah sepadan dengan carian atau tapisan ini.</td></tr>';
+      </tr>`;
+    }).join('') : '<tr><td colspan="6" class="dash" style="padding:28px">Tiada sekolah sepadan dengan carian atau tapisan ini.</td></tr>';
   }
 
   function msg(text, ok) {
@@ -179,10 +214,19 @@
       } else if (e.key === 'Escape') { closeSug(); }
     });
     $('#admSug').addEventListener('mousedown', (e) => { const li = e.target.closest('li[data-i]'); if (li) { e.preventDefault(); pick(+li.dataset.i); } });
+    $('#fTahun').addEventListener('change', async (e) => {
+      S.tahun = e.target.value;
+      const needsFallback = S.schools.some((s) => !s.tarafByYear);
+      if (needsFallback && !S.all) {
+        msg('Memuatkan data tahun ' + S.tahun + '…', true);
+        try { await currentData(); msg(''); } catch (err) { msg(err.message, false); }
+      }
+      renderList();
+    });
     $('#fJenis').addEventListener('change', (e) => { S.jenis = e.target.value; renderRows(); });
     $('#fPer').addEventListener('change', (e) => { S.per = e.target.value; renderRows(); });
     $('#fTaraf').addEventListener('change', (e) => { S.taraf = e.target.value; renderRows(); });
-    $('#fReset').addEventListener('click', () => { S.q = S.jenis = S.per = S.taraf = ''; renderList(); $('#admQ').focus(); });
+    $('#fReset').addEventListener('click', () => { S.q = S.tahun = S.jenis = S.per = S.taraf = ''; renderList(); $('#admQ').focus(); });
     $('#admRows').addEventListener('click', (e) => {
       const b = e.target.closest('[data-open]'); const tr = e.target.closest('tr[data-kod]');
       const kod = b ? b.dataset.open : tr ? tr.dataset.kod : null; if (kod) openSchool(kod);
@@ -459,6 +503,78 @@
     }).join('');
   }
 
+  /* carta bar menegak: purata sekolah bagi setiap komponen mengikut tahun */
+  const YPAL = {
+    1: [['#1fa85a', '#4ade80']],
+    2: [['#5b8cff', '#8fb0ff'], ['#1fa85a', '#4ade80']],
+    3: [['#9fb1dd', '#c3d0ee'], ['#5b8cff', '#8fb0ff'], ['#1fa85a', '#4ade80']],
+    4: [['#c6d2ee', '#e0e8f8'], ['#9fb1dd', '#c3d0ee'], ['#5b8cff', '#8fb0ff'], ['#1fa85a', '#4ade80']],
+    5: [['#dbe4f6', '#eef2fb'], ['#c6d2ee', '#e0e8f8'], ['#9fb1dd', '#c3d0ee'], ['#5b8cff', '#8fb0ff'], ['#1fa85a', '#4ade80']],
+  };
+  function avgBarChart(list, label) {
+    const cy = S.meta.years.slice(-5);
+    const pal = YPAL[cy.length] || YPAL[1];
+    const mets = SMET.filter((m) => cy.some((yy) => isNum(avgOf(list, yy, m.k))));
+    const dropped = SMET.filter((m) => !mets.includes(m));
+    if (!mets.length) return '<div class="empty">Tiada data purata untuk pilihan ini.</div>';
+    const nm = mets.length, n = cy.length;
+    const W = nm <= 1 ? 440 : nm <= 3 ? 600 : 760;
+    const L = 40, R = 10, T = 24, B = 66, H = 330;
+    const pw = W - L - R, ph = H - T - B, slot = pw / nm, top = 100;
+    const yPos = (v) => T + ph - (v / top) * ph;
+    let g = '', defs = '';
+    cy.forEach((yy, j) => {
+      defs += `<linearGradient id="pavg_${yy}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${pal[j][1]}"/><stop offset="1" stop-color="${pal[j][0]}"/></linearGradient>`;
+    });
+    for (let t = 0; t <= top; t += 20) {
+      g += `<line class="g-line" x1="${L}" x2="${W - R}" y1="${yPos(t)}" y2="${yPos(t)}"/><text class="g-ax" x="${L - 8}" y="${yPos(t)}" text-anchor="end" dominant-baseline="central" font-size="10.5" font-weight="600">${t}</text>`;
+    }
+    const bwMax = nm <= 1 ? 60 : nm <= 3 ? 38 : 22;
+    const vfs = n > 3 ? 8.5 : nm <= 3 ? 11.5 : 9.5;
+    mets.forEach((m, i) => {
+      const cx = L + slot * i + slot / 2, gp = 3;
+      const bw = Math.min(bwMax, (slot - 12 - (n - 1) * gp) / n);
+      const tot = n * bw + (n - 1) * gp, x0 = cx - tot / 2;
+      const yrData = cy.map((yy) => {
+        const vals = list.map((s) => numv(s, yy, m.k)).filter(isNum);
+        return { yy, n: vals.length, v: mean(vals) };
+      });
+      yrData.forEach((d, j) => {
+        const bx = x0 + j * (bw + gp);
+        if (isNum(d.v)) {
+          const h = Math.max(ph * d.v / top, 2);
+          g += `<rect x="${bx}" y="${T + ph - h}" width="${bw}" height="${h}" rx="4" fill="url(#pavg_${d.yy})"/><text class="g-val" x="${bx + bw / 2}" y="${T + ph - h - 5}" text-anchor="middle" font-size="${vfs}" font-weight="800">${d.v.toFixed(1)}</text>`;
+        } else {
+          g += `<text class="g-ax" x="${bx + bw / 2}" y="${T + ph - 6}" text-anchor="middle" font-size="9.5" font-weight="700">–</text>`;
+        }
+      });
+      const av = yrData.filter((d) => isNum(d.v));
+      const a0 = av.length > 1 ? av[0] : null;
+      const a1 = av.length > 1 ? av[av.length - 1] : null;
+      const diff = a0 && a1 ? a1.v - a0.v : null;
+      const dp = a0 && a1 ? pctChg(a1.v, a0.v) : null;
+      const tip = [
+        `${m.name} • ${label}`,
+        ...yrData.map((d) => `${d.yy}: ${isNum(d.v) ? `${d.v.toFixed(2)} (${d.n} sekolah)` : 'tiada data'}`),
+        isNum(diff) ? `Perubahan ${a0.yy} ke ${a1.yy}: ${sgn(diff)} mata${isNum(dp) ? ` (${sgn(dp)}%)` : ''}` : '',
+      ].filter(Boolean).join('|');
+      g += `<rect class="hit" x="${L + slot * i + 2}" y="${T - 14}" width="${slot - 4}" height="${ph + 14}" rx="8" tabindex="0" data-tip="${esc(tip)}"/>`;
+      m.short.forEach((ln, k) => {
+        g += `<text class="g-lab" x="${cx}" y="${T + ph + 20 + k * 14}" text-anchor="middle" font-size="11" font-weight="600">${esc(ln)}</text>`;
+      });
+    });
+    const legend = `<div class="legend-inline">${cy.map((yy, j) => `<span><i style="background:${pal[j][0]}"></i>${yy}</span>`).join('')}</div>`;
+    const dnote = dropped.length ? `<p class="note" style="text-align:center;margin-top:8px">${dropped.map((m) => `${esc(m.name)} tidak dipaparkan kerana tiada data untuk ${esc(label)}`).join('. ')}.</p>` : '';
+    return `<div class="chart-scroll"><svg viewBox="0 0 ${W} ${H}" style="max-width:${W}px;min-width:520px" role="img" aria-label="Carta bar purata sekolah mengikut komponen bagi ${esc(label)}"><defs>${defs}</defs>${g}</svg></div>${legend}${dnote}`;
+  }
+  function orderedJenisList() {
+    const all = [...new Set(S.all.map((s) => s.jenis).filter(Boolean))];
+    const prio = ['SMK', 'SK'];
+    const head = prio.filter((j) => all.includes(j));
+    const tail = all.filter((j) => !prio.includes(j)).sort();
+    return [...head, ...tail];
+  }
+
   /* carta: berapa banyak sekolah meningkat / kekal / menurun */
   function progressRows(list, y, py) {
     return SMET.map((m) => {
@@ -591,6 +707,11 @@
   function renderStatsBody() {
     const y = S.sy, py = prevYear(y), list = pool();
     const withY = list.filter((s) => s.years[y]).length;
+    const scopeLbl = S.sj || 'Keseluruhan';
+    const jTabs = [['', 'Keseluruhan'], ...orderedJenisList().map((j) => [j, j])];
+    const jChips = jTabs.map(([val, lbl]) => `<button type="button" role="tab" class="${val === S.sj ? 'on' : ''}" aria-selected="${val === S.sj}" data-sjenis="${esc(val)}">${esc(lbl)}</button>`).join('');
+    const cy = S.meta.years.slice(-5);
+    const range = cy.length > 1 ? `${cy[0]} - ${cy[cy.length - 1]}` : (cy[0] || '');
     if (!STABS.some((t) => t[0] === S.stab)) S.stab = 'taraf';
     const panels = {
       taraf: `<p class="q">Berapa banyak sekolah pada setiap peringkat taraf pada ${y}?</p><p class="note">Setiap bahagian carta pai ialah satu peringkat taraf. Senarai di sebelah menunjukkan bilangan tepat, termasuk peringkat yang sangat kecil.</p>${tarafPie(list, y, py)}
@@ -605,6 +726,17 @@
     $('#statsBody').innerHTML = `
       ${statsKpis(list, y, py)}
       <section class="card" style="margin-top:14px">
+        <div class="card-h">
+          <div>
+            <h2>Purata Skor Sekolah Mengikut Komponen ${esc(range)}</h2>
+            <p class="note">Paparan: <b>${esc(scopeLbl)}</b> (${list.length} sekolah). Bandingkan purata Skor Kekuatan Kami, SKPK, Pengurusan Kami, Std 4, Pencapaian Kami (Std 5) dan Kemenjadian Murid.</p>
+          </div>
+          <span class="hint-chip">Arahkan kursor</span>
+        </div>
+        <div class="seg" role="tablist" aria-label="Tapis mengikut jenis sekolah" style="margin-top:0;margin-bottom:10px">${jChips}</div>
+        ${avgBarChart(list, scopeLbl)}
+      </section>
+      <section class="card" style="margin-top:14px">
         <div class="card-h"><div><h2>Rumusan ${y}</h2><p class="note">Ringkasan prestasi ${withY} sekolah dalam ayat mudah.</p></div></div>
         ${insights(list, y, py)}
       </section>
@@ -617,10 +749,10 @@
 
   function renderStats() {
     const yrs = S.meta.years.slice().reverse();
-    const jenisList = [...new Set(S.all.map((s) => s.jenis).filter(Boolean))].sort();
+    const jenisList = orderedJenisList();
     $('#adminStats').innerHTML = topbar('Statistik Keseluruhan', 'Prestasi semua sekolah PPD Tuaran', `
         <label class="pill"><span>Tahun</span><select id="sYear" aria-label="Pilih tahun">${yrs.map((y) => `<option value="${y}" ${y === S.sy ? 'selected' : ''}>${y}</option>`).join('')}</select></label>
-        <label class="pill"><span>Jenis sekolah</span><select id="sJenis" aria-label="Tapis mengikut jenis"><option value="">Semua</option>${jenisList.map((j) => `<option value="${esc(j)}" ${j === S.sj ? 'selected' : ''}>${esc(j)}</option>`).join('')}</select></label>`) +
+        <label class="pill"><span>Jenis sekolah</span><select id="sJenis" aria-label="Tapis mengikut jenis"><option value="">Keseluruhan</option>${jenisList.map((j) => `<option value="${esc(j)}" ${j === S.sj ? 'selected' : ''}>${esc(j)}</option>`).join('')}</select></label>`) +
       '<p class="adm-msg hidden" id="stMsg" role="alert"></p><div id="statsBody"></div>';
     P.applyThemeUI();
     renderStatsBody();
@@ -647,6 +779,8 @@
       else if (e.target.id === 'sJenis') { S.sj = e.target.value; renderStatsBody(); }
     });
     box.addEventListener('click', async (e) => {
+      const jb = e.target.closest('[data-sjenis]');
+      if (jb) { S.sj = jb.dataset.sjenis; const sel = $('#sJenis'); if (sel) sel.value = S.sj; renderStatsBody(); return; }
       const yb = e.target.closest('[data-year]');
       if (yb) { S.sy = yb.dataset.year; const sel = $('#sYear'); if (sel) sel.value = S.sy; renderStatsBody(); return; }
       const tb = e.target.closest('[data-stab]');
