@@ -17,7 +17,11 @@
 
   /* ---------- API ---------- */
   async function call(action, extra) {
-    const res = await fetch('/api/admin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ code: P.state.adminCode, action }, extra || {})) });
+    const res = await fetch('/api/admin', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(Object.assign({ token: P.state.adminToken, action }, extra || {})),
+    });
     let body = {};
     try { body = await res.json(); } catch (e) { /* abaikan */ }
     if (!res.ok) throw new Error(body.error || 'Ralat sambungan. Cuba lagi sebentar.');
@@ -209,11 +213,12 @@
 
   function renderUpload() {
     const m = S.meta;
+    const isSupa = m.storage === 'supabase';
     const stats = m.years.map((y) => `<div class="stat"><span>Data ${y}</span><b>${m.counts[y] || 0}</b><span>sekolah</span></div>`).join('');
     $('#adminUpload').innerHTML = `
-      ${topbar('Kemas Kini Data', 'Sediakan data baharu daripada fail Excel')}
+      ${topbar('Kemas Kini Data', 'Sediakan data baharu daripada fail Excel', `<div class="pill"><span>Storan aktif</span><b>${isSupa ? 'Supabase' : 'Fail JSON'}</b></div>`)}
       <section class="card" style="margin-top:20px">
-        <div class="card-h"><div><h2>Data Semasa</h2><p class="note">Data yang sedang digunakan oleh dashboard (fail <b>api/_data/schools.json</b> dalam GitHub).</p></div></div>
+        <div class="card-h"><div><h2>Data Semasa</h2><p class="note">${isSupa ? 'Data disimpan secara langsung di <b>Supabase</b> (PostgreSQL).' : 'Data yang sedang digunakan oleh dashboard (fail <b>api/_data/schools.json</b> dalam GitHub).'}</p></div></div>
         <div class="stat-grid">${stats}</div>
         <div class="adm-actions"><button type="button" class="btn-ghost small" id="btnExport">Muat turun data semasa (JSON)</button></div>
         <p class="adm-msg hidden" id="upMsg" role="alert"></p>
@@ -230,13 +235,19 @@
         <div id="upResult"></div>
       </section>
       <section class="card" style="margin-top:14px">
-        <div class="card-h"><div><h2><span class="stepno">3</span> Muat naik ke GitHub</h2><p class="note">Langkah ini mengemas kini dashboard untuk semua sekolah.</p></div></div>
-        <ol class="steps">
-          <li>Buka repositori GitHub projek ini, kemudian masuk ke folder <b>api</b> dan <b>_data</b>.</li>
-          <li>Klik <b>Add file</b>, pilih <b>Upload files</b>, seret fail <b>schools.json</b> yang dimuat turun tadi (nama mesti sama, ia menggantikan fail lama), kemudian klik <b>Commit changes</b>.</li>
-          <li>Vercel akan deploy semula secara automatik (kira-kira 1 minit). Selepas itu muat semula dashboard.</li>
-        </ol>
-        <p class="note">Versi lama kekal dalam sejarah GitHub (butang <b>History</b> pada fail itu) jika anda perlu mengembalikannya.</p>
+        <div class="card-h"><div><h2><span class="stepno">3</span> ${isSupa ? 'Simpan ke Supabase' : 'Muat naik ke GitHub'}</h2><p class="note">Langkah ini mengemas kini dashboard untuk semua sekolah.</p></div></div>
+        ${isSupa
+          ? `<ol class="steps">
+              <li>Klik butang <b>Simpan ke Supabase</b> yang muncul selepas langkah 2.</li>
+              <li>Data terus dikemas kini serta-merta tanpa perlu deploy semula di Vercel.</li>
+              <li>Anda masih boleh klik <b>Muat turun schools.json</b> sebagai sandaran.</li>
+            </ol>`
+          : `<ol class="steps">
+              <li>Buka repositori GitHub projek ini, kemudian masuk ke folder <b>api</b> dan <b>_data</b>.</li>
+              <li>Klik <b>Add file</b>, pilih <b>Upload files</b>, seret fail <b>schools.json</b> yang dimuat turun tadi (nama mesti sama, ia menggantikan fail lama), kemudian klik <b>Commit changes</b>.</li>
+              <li>Vercel akan deploy semula secara automatik (kira-kira 1 minit). Selepas itu muat semula dashboard.</li>
+            </ol>
+            <p class="note">Versi lama kekal dalam sejarah GitHub (butang <b>History</b> pada fail itu) jika anda perlu mengembalikannya.</p>`}
       </section>`;
     P.applyThemeUI();
     renderFiles();
@@ -308,15 +319,34 @@
   async function doPrepare() {
     const ok = S.files.filter((f) => f.res && f.res.ok);
     const box = $('#upResult'); box.innerHTML = '';
+    const isSupa = S.meta && S.meta.storage === 'supabase';
     try {
       await ensureLibs();
       const cur = await currentData();
       const out = window.PPDImport.merge(cur, ok.map((f) => ({ year: f.year, rows: f.res.rows })));
-      S.out = { json: JSON.stringify(out.schools), summary: out.summary, n: out.schools.length };
+      S.out = { schools: out.schools, json: JSON.stringify(out.schools), summary: out.summary, n: out.schools.length };
       box.innerHTML = `<div class="banner ok"><b>Fail data sudah sedia.</b> Jumlah ${S.out.n} sekolah.<ul>${out.summary.map((s) => `<li>Tahun ${esc(s.year)}: ${s.updated} sekolah dikemas kini${s.added ? `, ${s.added} sekolah baharu ditambah` : ''}.</li>`).join('')}</ul>
-        <div class="adm-actions"><button type="button" class="btn-fill" id="btnDl">Muat turun schools.json</button></div>
-        Seterusnya, lakukan langkah 3 di bawah untuk memuat naik fail ini ke GitHub.</div>`;
+        <div class="adm-actions">
+          ${isSupa ? '<button type="button" class="btn-fill" id="btnSaveSupa">Simpan ke Supabase</button>' : ''}
+          <button type="button" class="${isSupa ? 'btn-ghost' : 'btn-fill'}" id="btnDl">Muat turun schools.json</button>
+        </div>
+        ${isSupa ? 'Klik <b>Simpan ke Supabase</b> untuk mengemas kini pangkalan data secara terus, atau muat turun sebagai sandaran.' : 'Seterusnya, lakukan langkah 3 di bawah untuk memuat naik fail ini ke GitHub.'}</div>`;
       $('#btnDl').addEventListener('click', () => downloadText('schools.json', S.out.json));
+      const saveBtn = $('#btnSaveSupa');
+      if (saveBtn) {
+        saveBtn.addEventListener('click', async () => {
+          saveBtn.disabled = true; saveBtn.textContent = 'Menyimpan ke Supabase…';
+          try {
+            const res = await call('save', { schools: S.out.schools });
+            S.all = S.out.schools;
+            await refresh();
+            box.innerHTML = `<div class="banner ok"><b>Berjaya disimpan ke Supabase!</b> ${res.result.schools} sekolah dan ${res.result.yearRecords} rekod tahunan telah dikemas kini serta-merta.</div>`;
+          } catch (err) {
+            saveBtn.disabled = false; saveBtn.textContent = 'Simpan ke Supabase';
+            upMsg(err.message, false);
+          }
+        });
+      }
     } catch (e) {
       box.innerHTML = `<div class="banner err"><b>Tidak dapat menyediakan fail.</b> ${esc(e.message)}</div>`;
     }
@@ -328,12 +358,12 @@
 
   /* ---------- statistik keseluruhan ---------- */
   const SMET = [
-    { k: 'kekuatan', name: 'Skor Kekuatan Kami', short: ['Kekuatan', 'Kami'], grad: ['#0f9d58', '#4ade80'] },
-    { k: 'skpk', name: 'Skor SKPK', short: ['SKPK'], grad: ['#d6336c', '#ff7aa8'] },
-    { k: 'pengurusanKami', name: 'Skor Pengurusan Kami', short: ['Pengurusan', 'Kami'], grad: ['#0e7fa8', '#22d3ee'] },
-    { k: 'std4', name: 'Standard 4 (Kualiti PdPc)', short: ['Std 4'], grad: ['#0e9f8e', '#4fe0cf'] },
     { k: 'std5', name: 'Skor Pencapaian Kami (Standard 5)', short: ['Pencapaian', 'Kami (Std 5)'], grad: ['#2b4eea', '#5b8cff'] },
+    { k: 'kekuatan', name: 'Skor Kekuatan Kami', short: ['Kekuatan', 'Kami'], grad: ['#0f9d58', '#4ade80'] },
     { k: 'km', name: 'Kemenjadian Murid (Standard 5.1, 5.2 dan 5.3)', short: ['Kemenjadian', 'Murid'], grad: ['#6d28d9', '#a678ff'] },
+    { k: 'pengurusanKami', name: 'Skor Pengurusan Kami', short: ['Pengurusan', 'Kami'], grad: ['#0e7fa8', '#22d3ee'] },
+    { k: 'skpk', name: 'Skor SKPK', short: ['SKPK'], grad: ['#d6336c', '#ff7aa8'] },
+    { k: 'std4', name: 'Standard 4 (Kualiti PdPc)', short: ['Std 4'], grad: ['#0e9f8e', '#4fe0cf'] },
   ];
   const SM = Object.fromEntries(SMET.map((m) => [m.k, m]));
   const TARAF_RANK = { 'PERLU TINDAKAN SEGERA': 0, 'SEDERHANA': 1, 'BAIK K3': 2, 'BAIK': 2.5, 'BAIK K2': 3, 'BAIK K1': 4, 'CEMERLANG K2': 5, 'CEMERLANG': 5, 'CEMERLANG K1': 6 };
@@ -352,6 +382,8 @@
   const mean = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
   const fx = (v, d = 2) => (isNum(v) ? v.toFixed(d) : '–');
   const sgn = (d) => (d >= 0 ? '+' : '−') + Math.abs(d).toFixed(2);
+  const pctChg = (cur, prev) => (isNum(cur) && isNum(prev) && prev !== 0 ? ((cur - prev) / Math.abs(prev)) * 100 : null);
+  const pctTag = (cur, prev) => { const p = pctChg(cur, prev); return isNum(p) ? ` (${sgn(p)}%)` : ''; };
   const prevYear = (y) => { const py = String(+y - 1); return S.meta.years.includes(py) ? py : null; };
   const pool = () => S.all.filter((s) => !S.sj || s.jenis === S.sj);
   const avgOf = (list, y, k) => mean(list.map((s) => numv(s, y, k)).filter(isNum));
@@ -422,8 +454,8 @@
       const a = avgOf(list, y, m.k); if (!isNum(a)) return '';
       const b = py ? avgOf(list, py, m.k) : null, d = isNum(b) ? a - b : null;
       const hist = S.meta.years.map((yy) => { const v = avgOf(list, yy, m.k); return isNum(v) ? `${yy}: ${v.toFixed(1)}` : null; }).filter(Boolean).join(' • ');
-      const tip = [m.name, ...S.meta.years.map((yy) => { const v = avgOf(list, yy, m.k); return `${yy}: ${isNum(v) ? v.toFixed(2) : 'tiada data'}`; })].join('|');
-      return `<div class="mrow" data-tip="${esc(tip)}"><div class="mtop"><b>${esc(m.name)}</b><span>${a.toFixed(1)}${isNum(d) ? `<em class="${d >= 0 ? 'up' : 'down'}">${d >= 0 ? '▲' : '▼'} ${Math.abs(d).toFixed(2)}</em>` : ''}</span></div>${meterHtml(a, b)}<small>${esc(hist)}</small></div>`;
+      const tip = [m.name, ...S.meta.years.map((yy) => { const v = avgOf(list, yy, m.k); return `${yy}: ${isNum(v) ? v.toFixed(2) : 'tiada data'}`; }), isNum(d) ? `Perubahan vs ${py}: ${sgn(d)} mata${pctTag(a, b)}` : ''].filter(Boolean).join('|');
+      return `<div class="mrow" data-tip="${esc(tip)}"><div class="mtop"><b>${esc(m.name)}</b><span>${a.toFixed(1)}${isNum(d) ? `<em class="${d >= 0 ? 'up' : 'down'}">${d >= 0 ? '▲' : '▼'} ${Math.abs(d).toFixed(2)}${pctTag(a, b)}</em>` : ''}</span></div>${meterHtml(a, b)}<small>${esc(hist)}</small></div>`;
     }).join('');
   }
 
@@ -483,9 +515,9 @@
     { k: 'jenis', label: 'Jenis', get: (s) => s.jenis || '', txt: true },
     { k: 'std5', label: 'Standard 5', get: (s, y) => numv(s, y, 'std5') },
     { k: 'dstd5', label: 'Perubahan', get: (s, y, py) => { const a = numv(s, y, 'std5'), b = py ? numv(s, py, 'std5') : null; return a !== null && b !== null ? a - b : null; } },
+    { k: 'kekuatan', label: 'Kekuatan Kami', get: (s, y) => numv(s, y, 'kekuatan') },
     { k: 'km', label: 'Kemenjadian Murid', get: (s, y) => numv(s, y, 'km') },
     { k: 'pengurusan', label: 'Pengurusan', get: (s, y) => numv(s, y, 'pengurusan') },
-    { k: 'kekuatan', label: 'Kekuatan Kami', get: (s, y) => numv(s, y, 'kekuatan') },
     { k: 'taraf', label: 'Taraf', get: (s, y) => (tarafOf(s, y) in TARAF_RANK ? TARAF_RANK[tarafOf(s, y)] : null) },
   ];
   function tableHTML(list, y, py) {
@@ -497,10 +529,10 @@
     });
     const th = TCOLS.map((c) => `<th scope="col" aria-sort="${c.k === S.sort.k ? (dir === 1 ? 'ascending' : 'descending') : 'none'}"><button type="button" data-sort="${c.k}">${c.label}${c.k === S.sort.k ? (dir === 1 ? ' ▲' : ' ▼') : ''}</button></th>`).join('');
     const body = rows.map(({ s }) => {
-      const t = tarafOf(s, y), d = TCOLS[3].get(s, y, py);
-      return `<tr class="clickable" data-open="${esc(s.kod)}"><td class="l">${esc(s.nama)}<small>${esc(s.kod)}</small></td><td>${esc(s.jenis || '–')}</td><td>${fx(numv(s, y, 'std5'))}</td>
-        <td class="${isNum(d) ? (d >= 0 ? 'up' : 'down') : 'dash'}">${isNum(d) ? `${d >= 0 ? '▲' : '▼'} ${Math.abs(d).toFixed(2)}` : '–'}</td>
-        <td>${fx(numv(s, y, 'km'))}</td><td>${fx(numv(s, y, 'pengurusan'))}</td><td>${fx(numv(s, y, 'kekuatan'))}</td>
+      const t = tarafOf(s, y), a5 = numv(s, y, 'std5'), b5 = py ? numv(s, py, 'std5') : null, d = (a5 !== null && b5 !== null) ? a5 - b5 : null;
+      return `<tr class="clickable" data-open="${esc(s.kod)}"><td class="l">${esc(s.nama)}<small>${esc(s.kod)}</small></td><td>${esc(s.jenis || '–')}</td><td>${fx(a5)}</td>
+        <td class="${isNum(d) ? (d >= 0 ? 'up' : 'down') : 'dash'}">${isNum(d) ? `${d >= 0 ? '▲' : '▼'} ${Math.abs(d).toFixed(2)}${pctTag(a5, b5)}` : '–'}</td>
+        <td>${fx(numv(s, y, 'kekuatan'))}</td><td>${fx(numv(s, y, 'km'))}</td><td>${fx(numv(s, y, 'pengurusan'))}</td>
         <td>${t ? `<span class="tpill" style="background:${TARAF_COLOR[t] || '#64748b'}">${esc(nice(t))}</span>` : '<span class="dash">–</span>'}</td></tr>`;
     }).join('');
     return `<div class="tbl-scroll"><table class="adm st"><thead><tr>${th}</tr></thead><tbody>${body}</tbody></table></div>`;
@@ -508,20 +540,21 @@
 
   function statsKpis(list, y, py) {
     const withY = list.filter((s) => s.years[y]);
-    const a5 = avgOf(list, y, 'std5'), akm = avgOf(list, y, 'km');
-    const d5 = py ? (isNum(a5) && isNum(avgOf(list, py, 'std5')) ? a5 - avgOf(list, py, 'std5') : null) : null;
-    const dkm = py ? (isNum(akm) && isNum(avgOf(list, py, 'km')) ? akm - avgOf(list, py, 'km') : null) : null;
+    const a5 = avgOf(list, y, 'std5'), p5 = py ? avgOf(list, py, 'std5') : null;
+    const akm = avgOf(list, y, 'km'), pkm = py ? avgOf(list, py, 'km') : null;
+    const d5 = (isNum(a5) && isNum(p5)) ? a5 - p5 : null;
+    const dkm = (isNum(akm) && isNum(pkm)) ? akm - pkm : null;
     const cem = withY.filter((s) => String(tarafOf(s, y) || '').startsWith('CEMERLANG')).length;
     let both = 0, up = 0;
     if (py) list.forEach((s) => { const a = numv(s, y, 'std5'), b = numv(s, py, 'std5'); if (a !== null && b !== null) { both++; if (a > b) up++; } });
     const jc = {}; withY.forEach((s) => { const j = s.jenis || 'Lain-lain'; jc[j] = (jc[j] || 0) + 1; });
     const jtxt = Object.keys(jc).sort((a, b) => jc[b] - jc[a]).slice(0, 3).map((j) => `${j} ${jc[j]}`).join(' • ');
-    const dtxt = (d) => (isNum(d) ? `${d >= 0 ? '▲' : '▼'} ${Math.abs(d).toFixed(2)} vs ${py}` : (py ? 'Tiada data tahun lepas' : 'Tahun pertama dalam data'));
+    const dtxt = (a, b, d) => (isNum(d) ? `${d >= 0 ? '▲' : '▼'} ${Math.abs(d).toFixed(2)} mata${pctTag(a, b)} vs ${py}` : (py ? 'Tiada data tahun lepas' : 'Tahun pertama dalam data'));
     const card = (cls, ic, col, lbl, val, sub, tip) => `<div class="kpi ${cls}" data-tip="${esc(tip)}"><div class="badge">${kicon(ic, col)}</div><div class="txt"><div class="lbl">${lbl}</div><div class="val">${val}</div><div class="sub">${sub}</div></div></div>`;
     return `<section class="kpis" aria-label="Petunjuk utama PPD">
       ${card('k-blue', 'school', '#2b4eea', 'Jumlah Sekolah', withY.length, esc(jtxt) || '&nbsp;', `Sekolah dengan data ${y}|${jtxt}`)}
-      ${card('k-green', 'target', '#0f9d58', 'Purata Standard 5', fx(a5), dtxt(d5), `Purata skor Standard 5 ${y}|${withY.length} sekolah`)}
-      ${card('k-purple', 'trend', '#6d28d9', 'Purata Kemenjadian Murid', fx(akm), dtxt(dkm), `Purata Kemenjadian Murid ${y}`)}
+      ${card('k-green', 'target', '#0f9d58', 'Purata Standard 5', fx(a5), dtxt(a5, p5, d5), `Purata skor Standard 5 ${y}|${withY.length} sekolah`)}
+      ${card('k-purple', 'trend', '#6d28d9', 'Purata Kemenjadian Murid', fx(akm), dtxt(akm, pkm, dkm), `Purata Kemenjadian Murid ${y}`)}
       ${card('k-orange', 'trophy', '#d97706', 'Sekolah Cemerlang', cem, withY.length ? `${(cem / withY.length * 100).toFixed(0)}% daripada ${withY.length} sekolah` : '&nbsp;', `Taraf Cemerlang K1 dan K2 pada ${y}`)}
       ${card('k-teal', 'up', '#0e7fa8', 'Sekolah Meningkat', py && both ? `${up} / ${both}` : '–', py ? `Standard 5 berbanding ${py}` : 'Tahun pertama dalam data', `Sekolah yang skor Standard 5 naik berbanding ${py || 'tahun lepas'}`)}
     </section>`;
@@ -532,7 +565,7 @@
     const out = [];
     const a1 = avgOf(list, y, 'std5'), a0 = py ? avgOf(list, py, 'std5') : null;
     if (isNum(a1)) out.push(isNum(a0)
-      ? [a1 >= a0 ? 'up' : 'down', `Purata Standard 5 ${a1 >= a0 ? 'naik' : 'turun'} daripada <b>${a0.toFixed(1)}</b> (${py}) kepada <b>${a1.toFixed(1)}</b> (${y}), iaitu ${sgn(a1 - a0)} mata.`]
+      ? [a1 >= a0 ? 'up' : 'down', `Purata Standard 5 ${a1 >= a0 ? 'naik' : 'turun'} daripada <b>${a0.toFixed(1)}</b> (${py}) kepada <b>${a1.toFixed(1)}</b> (${y}), iaitu ${sgn(a1 - a0)} mata${pctTag(a1, a0)}.`]
       : ['info', `Purata Standard 5 ialah <b>${a1.toFixed(1)}</b> (${y}).`]);
     if (py) {
       let both = 0, up = 0;

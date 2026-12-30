@@ -1,7 +1,7 @@
 // Vercel serverless function: GET/POST /api/school
 // Terima kod sekolah dan hanya pulangkan data sekolah itu.
-// Jika kod ialah kod admin, pulangkan {role:'admin'} (tiada data sekolah).
-// Tiada data sekolah lain, purata PPD atau kedudukan dihantar ke pelayar.
+// Jika kod ialah kod admin (cth. X042), pulangkan {role:'admin', requirePassword:true}
+// tanpa menghantar sebarang data sekolah atau statistik.
 const store = require('./_lib/store');
 
 module.exports = async (req, res) => {
@@ -25,14 +25,20 @@ module.exports = async (req, res) => {
   }
 
   kod = String(kod || '').trim().toUpperCase().replace(/\s+/g, '');
-  if (!/^[A-Z0-9]{5,12}$/.test(kod)) {
-    return res.status(400).json({ error: 'Format kod sekolah tidak sah. Contoh: XBA4303.' });
+  if (!/^[A-Z0-9]{4,12}$/.test(kod)) {
+    return res.status(400).json({ error: 'Format kod tidak sah. Contoh: XBA4303.' });
   }
   if (store.isAdminCode(kod)) {
-    return res.status(200).json({ role: 'admin' });
+    return res.status(200).json({ role: 'admin', requirePassword: true });
   }
 
-  const ds = await store.getDataset();
+  let ds;
+  try {
+    ds = await store.getDataset();
+  } catch (err) {
+    return res.status(500).json({ error: 'Gagal memuatkan data sekolah. Sila cuba sebentar lagi.' });
+  }
+
   const school = ds.schools.find((s) => s.kod === kod);
   if (!school) {
     await store.recordFail(ip);
