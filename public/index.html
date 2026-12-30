@@ -883,9 +883,8 @@ const GROUPS = [
     {k:'std31', name:'Standard 3.1: Pengurusan Kurikulum', short:['Std 3.1','Kurikulum']},
     {k:'std32', name:'Standard 3.2: Pengurusan Kokurikulum', short:['Std 3.2','Kokurikulum']},
     {k:'std33', name:'Standard 3.3: Pengurusan Hal Ehwal Murid', short:['Std 3.3','Hal Ehwal','Murid']}]},
-  {id:'std4', tab:'Std 4', title:'Pembelajaran dan Pemudahcaraan (Standard 4)', sub:'Skor Standard 4 (Kualiti PdPc) bersama Skor Pencerapan (0 - 100).', items:[
-    {k:'std4', name:'Standard 4: Kualiti PdPc', short:['Std 4','Kualiti PdPc']},
-    {k:'pencerapan', name:'Skor Pencerapan', short:['Skor','Pencerapan']}]},
+  {id:'std4', tab:'Std 4', title:'Pembelajaran dan Pemudahcaraan (Standard 4)', sub:'Skor Standard 4 (Kualiti PdPc) (0 - 100).', items:[
+    {k:'std4', name:'Standard 4: Kualiti PdPc', short:['Std 4','Kualiti PdPc']}]},
   {id:'pnc', tab:'Std 5', title:'Pencapaian Kami (Standard 5)', sub:'Markah setiap bahagian Standard 5. Jumlahnya ialah Skor Pencapaian Kami.', pts:true, noChange:true, items:[
     {k:'std51', name:'5.1: Akademik', short:['5.1','Akademik'], pts:true},
     {k:'std52', name:'5.2: Kokurikulum', short:['5.2','Kokurikulum'], pts:true},
@@ -931,8 +930,6 @@ function groupPanel(g, cy, y, s){
   if(g.id === 'kek'){
     extra += `<p class="note" style="margin-top:10px">Skor Kekuatan Kami ${y}: <b>${fmt(s.kekuatan)}</b> (jumlah A1 - A9).</p>`;
     if(dropped.some(m => m.k === 'a8')) extra += `<p class="note">A8 Asrama tidak dipaparkan kerana sekolah ini tiada asrama.</p>`;
-  } else if(g.id === 'std4'){
-    extra += `<p class="note" style="margin-top:10px">Standard 4 dan Skor Pencerapan ialah dua skor berasingan dalam fail data dan nilainya tidak sama.</p>`;
   } else if(g.id === 'pnc'){
     const g54 = (isNum(s.std541) ? s.std541 : 0) + (isNum(s.std542) ? s.std542 : 0);
     const s541Pct = isNum(s.std541) && +y >= 2024 ? ` (${(s.std541 / 10 * 100).toFixed(1)}% drpd 10)` : '';
