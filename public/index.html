@@ -576,13 +576,13 @@ const STORE_KEY = 'ppdt_kod_sekolah', ADMIN_TOKEN_KEY = 'ppdt_admin_token', THEM
 let YEARS = [];
 const rangeLbl = () => YEARS.length > 1 ? `${YEARS[0]} - ${YEARS[YEARS.length-1]}` : (YEARS[0] || '');
 
-const METRICS = [   // susunan mengikut kad utama: Pencapaian Kami (Std 5), Kekuatan Kami, Kemenjadian Murid, Pengurusan Kami, SKPK, Std 4
-  {k:'std5', name:'Skor Pencapaian Kami (Standard 5)', short:['Pencapaian','Kami (Std 5)'], color:'#3b82f6', grad:['#2b4eea','#5b8cff']},
+const METRICS = [   // susunan: Kekuatan Kami, SKPK, Pengurusan Kami, Std 4, Pencapaian Kami (Std 5), Kemenjadian Murid (Std 5.1, 5.2 dan 5.3)
   {k:'kekuatan', name:'Skor Kekuatan Kami', short:['Kekuatan','Kami'], color:'#22c55e', grad:['#0f9d58','#4ade80']},
-  {k:'km', name:'Kemenjadian Murid (Standard 5.1, 5.2 dan 5.3)', short:['Kemenjadian','Murid','(Std 5.1 - 5.3)'], color:'#a066ff', grad:['#6d28d9','#a678ff']},
-  {k:'pengurusanKami', name:'Skor Pengurusan Kami', short:['Pengurusan','Kami'], color:'#06b6d4', grad:['#0e7fa8','#22d3ee']},
   {k:'skpk', name:'Skor SKPK', short:['SKPK'], color:'#ec4899', grad:['#d6336c','#ff7aa8']},
-  {k:'std4', name:'Standard 4 (Kualiti PdPc)', short:['Std 4'], color:'#14b8a6', grad:['#0e9f8e','#4fe0cf']}
+  {k:'pengurusanKami', name:'Skor Pengurusan Kami', short:['Pengurusan','Kami'], color:'#06b6d4', grad:['#0e7fa8','#22d3ee']},
+  {k:'std4', name:'Standard 4 (Kualiti PdPc)', short:['Std 4'], color:'#14b8a6', grad:['#0e9f8e','#4fe0cf']},
+  {k:'std5', name:'Skor Pencapaian Kami (Standard 5)', short:['Pencapaian','Kami (Std 5)'], color:'#3b82f6', grad:['#2b4eea','#5b8cff']},
+  {k:'km', name:'Kemenjadian Murid (Standard 5.1, 5.2 dan 5.3)', short:['Kemenjadian','Murid','(Std 5.1 - 5.3)'], color:'#a066ff', grad:['#6d28d9','#a678ff']}
 ];
 const MET = Object.fromEntries(METRICS.map(m => [m.k, m]));
 MET.peningkatan = {k:'peningkatan', name:'% Peningkatan Kemenjadian Murid', unit:'%'};
@@ -813,10 +813,10 @@ function viewOverview(){
 
   const kpis = `
   <section class="kpis" aria-label="Petunjuk utama">
-    <div class="kpi k-blue" data-tip="${kt('std5','Skor Pencapaian Kami (Standard 5)')}"><div class="badge">${icon('target','#2b4eea')}</div><div class="txt"><div class="lbl">Pencapaian Kami (Std 5)</div><div class="val">${fmt(s.std5)}</div><div class="sub">${vsPrev('std5')}</div></div></div>
     <div class="kpi k-green" data-tip="${kt('kekuatan','Skor Kekuatan Kami')}"><div class="badge">${icon('award','#0f9d58')}</div><div class="txt"><div class="lbl">Skor Kekuatan Kami</div><div class="val">${fmt(s.kekuatan)}</div><div class="sub">${vsPrev('kekuatan')}</div></div></div>
-    <div class="kpi k-purple" data-tip="${kt('km','Kemenjadian Murid')}"><div class="badge">${icon('trend','#6d28d9')}</div><div class="txt"><div class="lbl">Kemenjadian Murid</div><div class="val">${fmt(s.km)}</div><div class="sub">${kmSub}</div></div></div>
     <div class="kpi k-orange" data-tip="${kt('pengurusan','Skor Pengurusan (Standard 1 - 3.3)')}"><div class="badge">${icon('brief','#d97706')}</div><div class="txt"><div class="lbl">Skor Pengurusan</div><div class="val">${fmt(s.pengurusan)}</div><div class="sub">${vsPrev('pengurusan')}</div></div></div>
+    <div class="kpi k-blue" data-tip="${kt('std5','Skor Pencapaian Kami (Standard 5)')}"><div class="badge">${icon('target','#2b4eea')}</div><div class="txt"><div class="lbl">Pencapaian Kami (Std 5)</div><div class="val">${fmt(s.std5)}</div><div class="sub">${vsPrev('std5')}</div></div></div>
+    <div class="kpi k-purple" data-tip="${kt('km','Kemenjadian Murid')}"><div class="badge">${icon('trend','#6d28d9')}</div><div class="txt"><div class="lbl">Kemenjadian Murid</div><div class="val">${fmt(s.km)}</div><div class="sub">${kmSub}</div></div></div>
     <div class="kpi k-teal" data-tip="${esc(['Taraf ' + y, nice(s.taraf), 'Ditetapkan sekolah: ' + nice(s.tarafSekolah), tarafReason(s)].join('|'))}"><div class="badge">${icon('trophy','#0e7fa8')}</div><div class="txt"><div class="lbl">Taraf ${y}</div><div class="val sm">${esc(nice(s.taraf))}</div><div class="sub">Ditetapkan sekolah: ${esc(nice(s.tarafSekolah))}${pengesahan}</div></div></div>
   </section>`;
 
@@ -838,8 +838,8 @@ function viewOverview(){
     <div class="timeline">${tl}</div>
   </section>`;
 
-  /* meter SKPM — disusun mengikut urutan kad utama */
-  const mr = [['std5','Skor Pencapaian Kami (Standard 5)'],['kekuatan','Skor Kekuatan Kami'],['pengurusanKami','Skor Pengurusan Kami']].map(([k,name]) => {
+  /* meter SKPM — disusun mengikut urutan yang diminta */
+  const mr = [['kekuatan','Skor Kekuatan Kami'],['pengurusanKami','Skor Pengurusan Kami'],['std5','Skor Pencapaian Kami (Standard 5)']].map(([k,name]) => {
     if(!isNum(s[k])) return `<div class="mrow"><div class="mtop"><b>${name}</b><span class="dash">Tiada data</span></div></div>`;
     const d = chg(k);
     const tip = [name, `Skor ${y}: ${fmt(s[k])}`, isNum(d) ? `Skor ${py}: ${fmt(p[k])}` : '', isNum(d) ? `Perubahan: ${sgn(d)} mata${pctTag(s[k], p[k])}` : ''].filter(Boolean).join('|');
@@ -868,7 +868,7 @@ function viewOverview(){
 }
 
 /* ---------- paparan: skor komponen ---------- */
-/* bahagian terperinci (disusun mengikut urutan kad utama) */
+/* bahagian terperinci (disusun mengikut urutan yang diminta) */
 const A_DEF = [
   ['a1','A1','Guru',10,['A1','Guru']], ['a2','A2','Kualiti PdPc',20,['A2','Kualiti','PdPc']], ['a3','A3','Staf Bukan Guru',9,['A3','Staf Bukan','Guru']],
   ['a4','A4','Prasarana Akademik',12,['A4','Prasarana','Akademik']], ['a5','A5','Prasarana Sukan dan Kokurikulum',10,['A5','Prasarana','Sukan/Kok.']],
@@ -876,12 +876,6 @@ const A_DEF = [
   ['a8','A8','Asrama',9,['A8','Asrama']], ['a9','A9','Sokongan IBKS',10,['A9','Sokongan','IBKS']]
 ].map(([k,code,nm,max,short]) => ({k, name:`${code}: ${nm} (markah penuh ${max})`, short, max}));
 const GROUPS = [
-  {id:'pnc', tab:'Std 5', title:'Pencapaian Kami (Standard 5)', sub:'Markah setiap bahagian Standard 5. Jumlahnya ialah Skor Pencapaian Kami.', pts:true, noChange:true, items:[
-    {k:'std51', name:'5.1: Akademik', short:['5.1','Akademik'], pts:true},
-    {k:'std52', name:'5.2: Kokurikulum', short:['5.2','Kokurikulum'], pts:true},
-    {k:'std53', name:'5.3: Sahsiah Murid', short:['5.3','Sahsiah','Murid'], pts:true},
-    {k:'std541', name:'5.4.1: Pencapaian Guru (maks 10 pada 2024+)', short:['5.4.1','Pencapaian','Guru'], pts:true},
-    {k:'std542', name:'5.4.2: Pencapaian Sekolah (maks 10 pada 2024+)', short:['5.4.2','Pencapaian','Sekolah'], pts:true}]},
   {id:'kek', tab:'A1 - A9', title:'Kekuatan Kami (A1 - A9)', sub:'Setiap bahagian dipaparkan sebagai peratus daripada markah penuhnya. Jumlah markah A1 - A9 ialah Skor Kekuatan Kami.', items:A_DEF},
   {id:'png', tab:'Std 1 - 3.3', title:'Pengurusan Kami (Standard 1 - 3.3)', sub:'Skor setiap standard pengurusan sekolah (0 - 100).', items:[
     {k:'std1', name:'Standard 1: Kepemimpinan', short:['Std 1','Kepemimpinan']},
@@ -891,7 +885,13 @@ const GROUPS = [
     {k:'std33', name:'Standard 3.3: Pengurusan Hal Ehwal Murid', short:['Std 3.3','Hal Ehwal','Murid']}]},
   {id:'std4', tab:'Std 4', title:'Pembelajaran dan Pemudahcaraan (Standard 4)', sub:'Skor Standard 4 (Kualiti PdPc) bersama Skor Pencerapan (0 - 100).', items:[
     {k:'std4', name:'Standard 4: Kualiti PdPc', short:['Std 4','Kualiti PdPc']},
-    {k:'pencerapan', name:'Skor Pencerapan', short:['Skor','Pencerapan']}]}
+    {k:'pencerapan', name:'Skor Pencerapan', short:['Skor','Pencerapan']}]},
+  {id:'pnc', tab:'Std 5', title:'Pencapaian Kami (Standard 5)', sub:'Markah setiap bahagian Standard 5. Jumlahnya ialah Skor Pencapaian Kami.', pts:true, noChange:true, items:[
+    {k:'std51', name:'5.1: Akademik', short:['5.1','Akademik'], pts:true},
+    {k:'std52', name:'5.2: Kokurikulum', short:['5.2','Kokurikulum'], pts:true},
+    {k:'std53', name:'5.3: Sahsiah Murid', short:['5.3','Sahsiah','Murid'], pts:true},
+    {k:'std541', name:'5.4.1: Pencapaian Guru (maks 10 pada 2024+)', short:['5.4.1','Pencapaian','Guru'], pts:true},
+    {k:'std542', name:'5.4.2: Pencapaian Sekolah (maks 10 pada 2024+)', short:['5.4.2','Pencapaian','Sekolah'], pts:true}]}
 ];
 
 function changeCards(mets, cy, y){
@@ -994,7 +994,7 @@ function viewKomponen(){
 }
 
 /* ---------- paparan: perbandingan ---------- */
-const ROW_ORDER = ['std5','kekuatan','km','peningkatan','pengurusan','pengurusanKami','skpk','std4','pencerapan'];
+const ROW_ORDER = ['kekuatan','skpk','pengurusan','pengurusanKami','std4','pencerapan','std5','km','peningkatan'];
 function viewBanding(){
   const ys = availYears();
   const bm = METRICS.filter(m => chartYears().some(yy => isNum(dv(yy, m.k))));

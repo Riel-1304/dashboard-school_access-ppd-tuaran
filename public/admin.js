@@ -358,12 +358,12 @@
 
   /* ---------- statistik keseluruhan ---------- */
   const SMET = [
-    { k: 'std5', name: 'Skor Pencapaian Kami (Standard 5)', short: ['Pencapaian', 'Kami (Std 5)'], grad: ['#2b4eea', '#5b8cff'] },
     { k: 'kekuatan', name: 'Skor Kekuatan Kami', short: ['Kekuatan', 'Kami'], grad: ['#0f9d58', '#4ade80'] },
-    { k: 'km', name: 'Kemenjadian Murid (Standard 5.1, 5.2 dan 5.3)', short: ['Kemenjadian', 'Murid'], grad: ['#6d28d9', '#a678ff'] },
-    { k: 'pengurusanKami', name: 'Skor Pengurusan Kami', short: ['Pengurusan', 'Kami'], grad: ['#0e7fa8', '#22d3ee'] },
     { k: 'skpk', name: 'Skor SKPK', short: ['SKPK'], grad: ['#d6336c', '#ff7aa8'] },
+    { k: 'pengurusanKami', name: 'Skor Pengurusan Kami', short: ['Pengurusan', 'Kami'], grad: ['#0e7fa8', '#22d3ee'] },
     { k: 'std4', name: 'Standard 4 (Kualiti PdPc)', short: ['Std 4'], grad: ['#0e9f8e', '#4fe0cf'] },
+    { k: 'std5', name: 'Skor Pencapaian Kami (Standard 5)', short: ['Pencapaian', 'Kami (Std 5)'], grad: ['#2b4eea', '#5b8cff'] },
+    { k: 'km', name: 'Kemenjadian Murid (Standard 5.1, 5.2 dan 5.3)', short: ['Kemenjadian', 'Murid'], grad: ['#6d28d9', '#a678ff'] },
   ];
   const SM = Object.fromEntries(SMET.map((m) => [m.k, m]));
   const TARAF_RANK = { 'PERLU TINDAKAN SEGERA': 0, 'SEDERHANA': 1, 'BAIK K3': 2, 'BAIK': 2.5, 'BAIK K2': 3, 'BAIK K1': 4, 'CEMERLANG K2': 5, 'CEMERLANG': 5, 'CEMERLANG K1': 6 };
@@ -513,15 +513,15 @@
   const TCOLS = [
     { k: 'nama', label: 'Sekolah', get: (s) => s.nama, txt: true },
     { k: 'jenis', label: 'Jenis', get: (s) => s.jenis || '', txt: true },
+    { k: 'kekuatan', label: 'Kekuatan Kami', get: (s, y) => numv(s, y, 'kekuatan') },
+    { k: 'pengurusan', label: 'Pengurusan', get: (s, y) => numv(s, y, 'pengurusan') },
     { k: 'std5', label: 'Standard 5', get: (s, y) => numv(s, y, 'std5') },
     { k: 'dstd5', label: 'Perubahan', get: (s, y, py) => { const a = numv(s, y, 'std5'), b = py ? numv(s, py, 'std5') : null; return a !== null && b !== null ? a - b : null; } },
-    { k: 'kekuatan', label: 'Kekuatan Kami', get: (s, y) => numv(s, y, 'kekuatan') },
     { k: 'km', label: 'Kemenjadian Murid', get: (s, y) => numv(s, y, 'km') },
-    { k: 'pengurusan', label: 'Pengurusan', get: (s, y) => numv(s, y, 'pengurusan') },
     { k: 'taraf', label: 'Taraf', get: (s, y) => (tarafOf(s, y) in TARAF_RANK ? TARAF_RANK[tarafOf(s, y)] : null) },
   ];
   function tableHTML(list, y, py) {
-    const col = TCOLS.find((c) => c.k === S.sort.k) || TCOLS[2], dir = S.sort.dir;
+    const col = TCOLS.find((c) => c.k === S.sort.k) || TCOLS[4], dir = S.sort.dir;
     const rows = list.filter((s) => s.years[y]).map((s) => ({ s, key: col.get(s, y, py) }));
     rows.sort((a, b) => {
       if (a.key === null && b.key === null) return 0; if (a.key === null) return 1; if (b.key === null) return -1;
@@ -530,9 +530,10 @@
     const th = TCOLS.map((c) => `<th scope="col" aria-sort="${c.k === S.sort.k ? (dir === 1 ? 'ascending' : 'descending') : 'none'}"><button type="button" data-sort="${c.k}">${c.label}${c.k === S.sort.k ? (dir === 1 ? ' ▲' : ' ▼') : ''}</button></th>`).join('');
     const body = rows.map(({ s }) => {
       const t = tarafOf(s, y), a5 = numv(s, y, 'std5'), b5 = py ? numv(s, py, 'std5') : null, d = (a5 !== null && b5 !== null) ? a5 - b5 : null;
-      return `<tr class="clickable" data-open="${esc(s.kod)}"><td class="l">${esc(s.nama)}<small>${esc(s.kod)}</small></td><td>${esc(s.jenis || '–')}</td><td>${fx(a5)}</td>
+      return `<tr class="clickable" data-open="${esc(s.kod)}"><td class="l">${esc(s.nama)}<small>${esc(s.kod)}</small></td><td>${esc(s.jenis || '–')}</td>
+        <td>${fx(numv(s, y, 'kekuatan'))}</td><td>${fx(numv(s, y, 'pengurusan'))}</td><td>${fx(a5)}</td>
         <td class="${isNum(d) ? (d >= 0 ? 'up' : 'down') : 'dash'}">${isNum(d) ? `${d >= 0 ? '▲' : '▼'} ${Math.abs(d).toFixed(2)}${pctTag(a5, b5)}` : '–'}</td>
-        <td>${fx(numv(s, y, 'kekuatan'))}</td><td>${fx(numv(s, y, 'km'))}</td><td>${fx(numv(s, y, 'pengurusan'))}</td>
+        <td>${fx(numv(s, y, 'km'))}</td>
         <td>${t ? `<span class="tpill" style="background:${TARAF_COLOR[t] || '#64748b'}">${esc(nice(t))}</span>` : '<span class="dash">–</span>'}</td></tr>`;
     }).join('');
     return `<div class="tbl-scroll"><table class="adm st"><thead><tr>${th}</tr></thead><tbody>${body}</tbody></table></div>`;
