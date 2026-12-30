@@ -9,11 +9,11 @@ Dashboard ini menyokong **dua mod secara automatik**:
 2. **Fail JSON (lalai/sandaran):** Jika pemboleh ubah Supabase belum ditetapkan, dashboard secara automatik guna fail `api/_data/schools.json`.
 
 ## Struktur
-- `public/index.html` - log masuk kod + pengesahan kata laluan admin + dashboard sekolah (HTML/CSS/JS tanpa framework)
+- `public/index.html` - antaramuka log masuk 2 tab (**Sekolah** & **Admin PPD**) + dashboard sekolah (HTML/CSS/JS tanpa framework)
 - `public/admin.js` - panel admin: senarai sekolah, statistik keseluruhan, kemas kini data (terus ke Supabase atau muat turun JSON)
 - `public/js/import-parser.js` - membaca fail Excel 2023 / 2024 / 2025 dan menggabungkannya dengan data semasa
 - `public/vendor/xlsx.mini.min.js` - SheetJS (Apache-2.0), untuk membaca .xlsx di pelayar admin
-- `api/school.js` - kod sekolah -> data sekolah itu sahaja. Kod admin -> `{ role: 'admin', requirePassword: true }`.
+- `api/school.js` - kod sekolah -> data sekolah itu sahaja. Kod admin -> `{ role: 'admin', requirePassword: true }` (jika ditaip pada tab Sekolah, pengguna dialihkan terus ke tab Admin).
 - `api/admin.js` - pengesahan kata laluan admin (`verify`), token sesi HMAC, senarai sekolah (`list`), eksport (`export`) dan simpan terus ke Supabase (`save`).
 - `api/_lib/store.js` - sambungan Supabase / jatuh balik `schools.json`, semakan kod & kata laluan admin, token sesi HMAC.
 - `api/_data/schools.json` - data semua sekolah (digunakan jika Supabase belum disambung & sebagai data awal migrasi).
@@ -21,10 +21,11 @@ Dashboard ini menyokong **dua mod secara automatik**:
 - `scripts/migrate_to_supabase.mjs` - skrip sekali jalan untuk memindahkan `schools.json` ke Supabase.
 - `scripts/build_data.py` - jana `schools.json` daripada 3 fail Excel (pilihan, untuk sandaran).
 
-## Log Masuk Admin PPD (2 Langkah)
-1. Masukkan kod admin: **`X042`** (boleh ditukar melalui env var `ADMIN_CODE`).
-2. Masukkan kata laluan admin: **`adminx042`** (boleh ditukar melalui env var `ADMIN_PASSWORD`).
-3. Selepas disahkan, pelayan mengeluarkan token sesi bertandatangan (sah 8 jam). Kata laluan **tidak** disimpan di pelayar.
+## Log Masuk Admin PPD (Tab Admin PPD)
+1. Pilih tab **Admin PPD** pada skrin log masuk.
+2. Masukkan kod admin: **`X042`** (boleh ditukar melalui env var `ADMIN_CODE`).
+3. Masukkan kata laluan admin: **`adminx042`** (boleh ditukar melalui env var `ADMIN_PASSWORD`).
+4. Selepas disahkan, pelayan mengeluarkan token sesi bertandatangan (sah 8 jam). Kata laluan **tidak** disimpan di pelayar.
 
 Selepas 10 percubaan gagal, alamat IP disekat 15 minit (usaha terbaik dalam ingatan fungsi serverless).
 

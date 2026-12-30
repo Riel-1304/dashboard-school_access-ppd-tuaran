@@ -60,18 +60,25 @@ html[data-theme="dark"] .theme-toggle .moon{background:linear-gradient(135deg,#6
              linear-gradient(160deg,var(--navy-950),var(--navy-800))}
 .login-tools{position:absolute;top:18px;right:20px}
 .login-card{width:100%;max-width:440px;background:var(--card);border-radius:24px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.45)}
-.login-head{background:linear-gradient(180deg,var(--navy-900),var(--navy-800));padding:28px 28px 22px;display:grid;place-items:center}
-.login-head img{width:100%;max-width:340px;height:auto}
-.login-body{padding:28px 30px 30px}
+.login-head{background:linear-gradient(180deg,var(--navy-900),var(--navy-800));padding:22px 28px 18px;display:grid;place-items:center}
+.login-head img{width:100%;max-width:320px;height:auto}
+.login-body{padding:22px 28px 24px}
 .login-body h1{font-size:22px;font-weight:800;letter-spacing:-.01em}
-.field{margin-top:20px}
+.login-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:18px;padding:5px;border-radius:14px;background:var(--soft);border:1.5px solid var(--line)}
+.login-tab{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;border:0;border-radius:10px;background:transparent;color:var(--muted);font-size:13.5px;font-weight:700;cursor:pointer;transition:background .18s,color .18s,box-shadow .18s}
+.login-tab svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.login-tab:hover{color:var(--ink)}
+.login-tab.active{background:linear-gradient(135deg,#2f6bff,#6a4dff);color:#fff;box-shadow:0 6px 16px rgba(47,107,255,.32)}
+.login-panel{margin-top:2px}
+.field{margin-top:16px}
 .field label{display:block;font-size:13px;font-weight:700;margin-bottom:8px}
-.field input{width:100%;height:52px;border-radius:14px;border:2px solid var(--line);background:var(--soft);padding:0 16px;font-size:18px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);transition:border-color .15s,background .15s}
+.field input{width:100%;height:50px;border-radius:14px;border:2px solid var(--line);background:var(--soft);padding:0 16px;font-size:17px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);transition:border-color .15s,background .15s}
+.field input::placeholder{text-transform:none;letter-spacing:0;font-weight:500;color:var(--muted);opacity:.7}
 .field input:focus{outline:none;border-color:var(--blue);background:var(--card)}
 .field input[aria-invalid="true"]{border-color:var(--red)}
-.hint{margin-top:8px;font-size:12.5px;color:var(--muted)}
+.hint{margin-top:8px;font-size:12.5px;color:var(--muted);line-height:1.45}
 .error{margin-top:12px;font-size:13.5px;font-weight:600;color:var(--red);min-height:20px}
-.btn-primary{margin-top:6px;width:100%;height:52px;border:0;border-radius:14px;cursor:pointer;font-size:15px;font-weight:700;color:#fff;background:linear-gradient(135deg,#2f6bff,#6a4dff);box-shadow:0 10px 24px rgba(47,107,255,.35);transition:transform .12s,opacity .12s}
+.btn-primary{margin-top:6px;width:100%;height:50px;border:0;border-radius:14px;cursor:pointer;font-size:15px;font-weight:700;color:#fff;background:linear-gradient(135deg,#2f6bff,#6a4dff);box-shadow:0 10px 24px rgba(47,107,255,.35);transition:transform .12s,opacity .12s}
 .btn-primary:hover{transform:translateY(-1px)}
 .btn-primary:disabled{opacity:.7;cursor:progress;transform:none}
 .field input.pw-input{text-transform:none;letter-spacing:.04em;padding-right:52px;font-size:16px}
@@ -79,9 +86,11 @@ html[data-theme="dark"] .theme-toggle .moon{background:linear-gradient(135deg,#6
 .pw-toggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:0;border-radius:10px;background:transparent;color:var(--muted);cursor:pointer;display:grid;place-items:center}
 .pw-toggle:hover{background:var(--hover);color:var(--ink)}
 .pw-toggle svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.admin-step-badge{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:5px 12px;border-radius:99px;font-size:12px;font-weight:700;background:var(--soft-chip-bg);color:var(--soft-chip-ink)}
-.admin-back{margin-top:12px;width:100%;height:42px;border:1.5px solid var(--line);border-radius:12px;background:transparent;color:var(--muted);font-size:13.5px;font-weight:700;cursor:pointer;transition:border-color .15s,color .15s}
-.admin-back:hover{border-color:var(--blue);color:var(--blue)}
+.login-notice{display:flex;align-items:center;gap:8px;margin-top:14px;padding:9px 12px;border-radius:11px;font-size:12.5px;font-weight:600;background:var(--soft-chip-bg);color:var(--soft-chip-ink)}
+@media (max-width:420px){
+  .login-body{padding:22px 20px 24px}
+  .login-tab{font-size:13px;gap:6px}
+}
 
 /* ---------- TAHAP KECEMERLANGAN ---------- */
 .tk-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:16px;margin-top:14px;align-items:stretch}
@@ -449,7 +458,7 @@ table.st tbody td:first-child small{display:block;font-size:11px;font-weight:600
 <body>
 <div id="tip" role="tooltip"></div>
 
-<!-- ============ LOGIN (kod sekolah) ============ -->
+<!-- ============ LOGIN (Sekolah / Admin PPD) ============ -->
 <main class="login" id="login">
   <div class="login-tools" id="loginTools"></div>
   <div class="login-card">
@@ -458,31 +467,50 @@ table.st tbody td:first-child small{display:block;font-size:11px;font-weight:600
     </div>
     <div class="login-body">
       <h1>Dashboard Prestasi Sekolah</h1>
-      <form id="loginForm" novalidate>
-        <div class="field">
-          <label for="kod">Kod sekolah</label>
-          <input id="kod" name="kod" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" aria-describedby="kodHint kodErr" required>
-          <p class="hint" id="kodHint">Masukkan kod institusi sekolah, contoh XBAxxxx</p>
-        </div>
-        <p class="error" id="kodErr" role="alert" aria-live="assertive"></p>
-        <button class="btn-primary" id="kodBtn" type="submit">Masuk</button>
-      </form>
-      <form id="adminPwForm" class="hidden" novalidate>
-        <span class="admin-step-badge" id="admCodeBadge">Pengesahan Admin PPD</span>
-        <div class="field">
-          <label for="adminPw">Kata laluan admin</label>
-          <div class="pw-wrap">
-            <input id="adminPw" name="password" class="pw-input" type="password" autocomplete="current-password" spellcheck="false" aria-describedby="pwHint pwErr" required>
-            <button type="button" class="pw-toggle" id="pwToggle" aria-label="Tunjukkan kata laluan" title="Tunjukkan kata laluan">
-              <svg id="pwEyeIcon" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-            </button>
+      <div class="login-tabs" role="tablist" aria-label="Pilih jenis log masuk">
+        <button type="button" class="login-tab active" id="tabSchool" role="tab" aria-selected="true" aria-controls="panelSchool" tabindex="0">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg>
+          Sekolah
+        </button>
+        <button type="button" class="login-tab" id="tabAdmin" role="tab" aria-selected="false" aria-controls="panelAdmin" tabindex="-1">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+          Admin PPD
+        </button>
+      </div>
+
+      <section id="panelSchool" class="login-panel" role="tabpanel" aria-labelledby="tabSchool">
+        <form id="loginForm" novalidate>
+          <div class="field">
+            <label for="kod">Kod sekolah</label>
+            <input id="kod" name="kod" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="cth. XBA4303" aria-describedby="kodHint kodErr" required>
+            <p class="hint" id="kodHint">Masukkan kod institusi sekolah, contoh XBAxxxx</p>
           </div>
-          <p class="hint" id="pwHint">Langkah keselamatan tambahan untuk mengesahkan akses rasmi PPD Tuaran.</p>
-        </div>
-        <p class="error" id="pwErr" role="alert" aria-live="assertive"></p>
-        <button class="btn-primary" id="pwBtn" type="submit">Sahkan &amp; Masuk</button>
-        <button class="admin-back" id="pwBackBtn" type="button">← Tukar kod</button>
-      </form>
+          <p class="error" id="kodErr" role="alert" aria-live="assertive"></p>
+          <button class="btn-primary" id="kodBtn" type="submit">Masuk</button>
+        </form>
+      </section>
+
+      <section id="panelAdmin" class="login-panel hidden" role="tabpanel" aria-labelledby="tabAdmin">
+        <form id="adminForm" novalidate>
+          <p class="login-notice hidden" id="adminNotice" role="status"></p>
+          <div class="field">
+            <label for="adminKod">Kod admin</label>
+            <input id="adminKod" name="code" type="text" inputmode="text" autocomplete="username" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="Masukkan kod admin" aria-describedby="pwErr" required>
+          </div>
+          <div class="field">
+            <label for="adminPw">Kata laluan admin</label>
+            <div class="pw-wrap">
+              <input id="adminPw" name="password" class="pw-input" type="password" autocomplete="current-password" spellcheck="false" placeholder="Masukkan kata laluan admin" aria-describedby="pwHint pwErr" required>
+              <button type="button" class="pw-toggle" id="pwToggle" aria-label="Tunjukkan kata laluan" title="Tunjukkan kata laluan">
+                <svg id="pwEyeIcon" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+            <p class="hint" id="pwHint">Akses rasmi untuk pengurusan &amp; kemas kini data PPD Tuaran.</p>
+          </div>
+          <p class="error" id="pwErr" role="alert" aria-live="assertive"></p>
+          <button class="btn-primary" id="pwBtn" type="submit">Masuk sebagai Admin</button>
+        </form>
+      </section>
     </div>
   </div>
 </main>
@@ -1240,39 +1268,67 @@ $('#pmGo').addEventListener('click', () => {
 
 /* ---------- login dan mod ---------- */
 const form = $('#loginForm'), inp = $('#kod'), err = $('#kodErr'), btn = $('#kodBtn'), app = $('#app');
-const pwForm = $('#adminPwForm'), pwInp = $('#adminPw'), pwErr = $('#pwErr'), pwBtn = $('#pwBtn'), pwBack = $('#pwBackBtn'), pwToggle = $('#pwToggle'), admCodeBadge = $('#admCodeBadge');
-let pendingAdminCode = null;
+const tabSchool = $('#tabSchool'), tabAdmin = $('#tabAdmin'), panelSchool = $('#panelSchool'), panelAdmin = $('#panelAdmin');
+const adminForm = $('#adminForm'), adminKodInp = $('#adminKod'), pwInp = $('#adminPw'), pwErr = $('#pwErr'), pwBtn = $('#pwBtn'), pwToggle = $('#pwToggle'), adminNotice = $('#adminNotice');
+const EYE_OPEN = '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>';
+const EYE_CLOSED = '<path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/>';
 
-function showCodeStep(){
-  pendingAdminCode = null;
-  pwForm.classList.add('hidden');
-  form.classList.remove('hidden');
-  pwInp.value = ''; pwErr.textContent = ''; pwInp.removeAttribute('aria-invalid');
+function resetPwVisibility(){
   pwInp.type = 'password';
   pwToggle.setAttribute('aria-label', 'Tunjukkan kata laluan');
   pwToggle.title = 'Tunjukkan kata laluan';
+  $('#pwEyeIcon').innerHTML = EYE_OPEN;
+}
+function clearLoginErrors(){
   err.textContent = ''; inp.removeAttribute('aria-invalid');
-  inp.focus();
+  pwErr.textContent = ''; adminKodInp.removeAttribute('aria-invalid'); pwInp.removeAttribute('aria-invalid');
 }
-function showPwStep(kod){
-  pendingAdminCode = kod;
-  admCodeBadge.textContent = `Pengesahan Admin PPD • ${kod}`;
-  form.classList.add('hidden');
-  pwForm.classList.remove('hidden');
-  pwInp.value = ''; pwErr.textContent = ''; pwInp.removeAttribute('aria-invalid');
-  pwInp.focus();
+function setLoginTab(tab, opts){
+  const o = opts || {};
+  const isAdmin = tab === 'admin';
+  tabSchool.classList.toggle('active', !isAdmin);
+  tabSchool.setAttribute('aria-selected', String(!isAdmin));
+  tabSchool.setAttribute('tabindex', isAdmin ? '-1' : '0');
+  tabAdmin.classList.toggle('active', isAdmin);
+  tabAdmin.setAttribute('aria-selected', String(isAdmin));
+  tabAdmin.setAttribute('tabindex', isAdmin ? '0' : '-1');
+  panelSchool.classList.toggle('hidden', isAdmin);
+  panelAdmin.classList.toggle('hidden', !isAdmin);
+  clearLoginErrors();
+  if(!isAdmin){
+    resetPwVisibility();
+    adminNotice.textContent = '';
+    adminNotice.classList.add('hidden');
+  } else if(o.notice){
+    adminNotice.textContent = o.notice;
+    adminNotice.classList.remove('hidden');
+  } else {
+    adminNotice.textContent = '';
+    adminNotice.classList.add('hidden');
+  }
+  if(typeof o.code === 'string') adminKodInp.value = o.code;
+  if(o.focus === false) return;
+  if(o.focus === 'pw') pwInp.focus();
+  else if(o.focus === 'tab') (isAdmin ? tabAdmin : tabSchool).focus();
+  else (isAdmin ? adminKodInp : inp).focus();
 }
+tabSchool.addEventListener('click', () => setLoginTab('school'));
+tabAdmin.addEventListener('click', () => setLoginTab('admin'));
+$('.login-tabs').addEventListener('keydown', e => {
+  if(e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'Home' || e.key === 'End'){
+    e.preventDefault();
+    const target = e.key === 'Home' ? 'school' : e.key === 'End' ? 'admin' : (tabSchool.classList.contains('active') ? 'admin' : 'school');
+    setLoginTab(target, {focus:'tab'});
+  }
+});
 pwToggle.addEventListener('click', () => {
   const show = pwInp.type === 'password';
   pwInp.type = show ? 'text' : 'password';
   pwToggle.setAttribute('aria-label', show ? 'Sembunyikan kata laluan' : 'Tunjukkan kata laluan');
   pwToggle.title = show ? 'Sembunyikan kata laluan' : 'Tunjukkan kata laluan';
-  $('#pwEyeIcon').innerHTML = show
-    ? '<path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/>'
-    : '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>';
+  $('#pwEyeIcon').innerHTML = show ? EYE_CLOSED : EYE_OPEN;
   pwInp.focus();
 });
-pwBack.addEventListener('click', showCodeStep);
 
 async function fetchSchool(kod){
   const res = await fetch('/api/school', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({kod})});
@@ -1325,7 +1381,12 @@ async function enterAdminWithToken(token, code, remember){
 async function login(kod, remember){
   const body = await fetchSchool(kod);
   if(body.role === 'admin'){
-    showPwStep(kod);
+    pwInp.value = '';
+    setLoginTab('admin', {
+      code: kod,
+      focus: 'pw',
+      notice: `Kod admin (${kod}) dikesan. Sila masukkan kata laluan admin.`
+    });
     return;
   }
   state.role = 'school'; state.adminCode = null; state.adminToken = null;
@@ -1346,7 +1407,10 @@ function logout(){
   if(window.PPDT.admin) window.PPDT.admin.reset();
   document.title = 'Dashboard Prestasi Sekolah | PPD Tuaran';
   inp.value = '';
-  showCodeStep();
+  adminKodInp.value = '';
+  pwInp.value = '';
+  resetPwVisibility();
+  setLoginTab('school');
 }
 $('#logoutBtn').addEventListener('click', logout);
 form.addEventListener('submit', async e => {
@@ -1359,21 +1423,28 @@ form.addEventListener('submit', async e => {
   catch(ex){ err.textContent = ex.message; inp.setAttribute('aria-invalid','true'); inp.focus(); inp.select(); }
   finally { btn.disabled = false; btn.textContent = 'Masuk'; }
 });
-pwForm.addEventListener('submit', async e => {
+adminForm.addEventListener('submit', async e => {
   e.preventDefault();
+  const code = adminKodInp.value.trim().toUpperCase().replace(/\s+/g,'');
   const pw = pwInp.value;
-  pwErr.textContent = ''; pwInp.removeAttribute('aria-invalid');
+  pwErr.textContent = ''; adminKodInp.removeAttribute('aria-invalid'); pwInp.removeAttribute('aria-invalid');
+  if(!code){ pwErr.textContent = 'Masukkan kod admin anda.'; adminKodInp.setAttribute('aria-invalid','true'); adminKodInp.focus(); return; }
   if(!pw){ pwErr.textContent = 'Sila masukkan kata laluan admin.'; pwInp.setAttribute('aria-invalid','true'); pwInp.focus(); return; }
   pwBtn.disabled = true; pwBtn.textContent = 'Mengesahkan…';
   try {
-    const res = await verifyAdminPassword(pendingAdminCode, pw);
-    await enterAdminWithToken(res.token, pendingAdminCode, true);
+    const res = await verifyAdminPassword(code, pw);
+    await enterAdminWithToken(res.token, code, true);
   } catch(ex){
     pwErr.textContent = ex.message;
-    pwInp.setAttribute('aria-invalid','true');
-    pwInp.focus(); pwInp.select();
+    if(/kod admin/i.test(ex.message)){
+      adminKodInp.setAttribute('aria-invalid','true');
+      adminKodInp.focus(); adminKodInp.select();
+    } else {
+      pwInp.setAttribute('aria-invalid','true');
+      pwInp.focus(); pwInp.select();
+    }
   } finally {
-    pwBtn.disabled = false; pwBtn.textContent = 'Sahkan & Masuk';
+    pwBtn.disabled = false; pwBtn.textContent = 'Masuk sebagai Admin';
   }
 });
 
@@ -1383,10 +1454,10 @@ window.PPDT = {$, $$, esc, isNum, fmt, state, THEME_BTN, applyThemeUI, setMode, 
 const savedToken = sessionStorage.getItem(ADMIN_TOKEN_KEY);
 const saved = sessionStorage.getItem(STORE_KEY);
 if(savedToken){
-  window.addEventListener('load', () => enterAdminWithToken(savedToken, null, false).catch(() => { sessionStorage.removeItem(ADMIN_TOKEN_KEY); inp.focus(); }));
+  window.addEventListener('load', () => enterAdminWithToken(savedToken, null, false).catch(() => { sessionStorage.removeItem(ADMIN_TOKEN_KEY); setLoginTab('admin'); }));
 } else if(saved){
-  window.addEventListener('load', () => login(saved, false).catch(() => { sessionStorage.removeItem(STORE_KEY); inp.focus(); }));
-} else { inp.focus(); }
+  window.addEventListener('load', () => login(saved, false).catch(() => { sessionStorage.removeItem(STORE_KEY); setLoginTab('school'); }));
+} else { setLoginTab('school'); }
 })();
 </script>
 <script src="/admin.js"></script>
