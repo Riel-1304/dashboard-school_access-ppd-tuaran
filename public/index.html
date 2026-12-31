@@ -404,8 +404,6 @@ table.st tbody td:first-child small{display:block;font-size:11px;font-weight:600
 .ph-title{font-size:18px;font-weight:800;color:#0b1538;margin-top:2px;line-height:1.15;letter-spacing:-.01em}
 .ph-sub{font-size:11px;font-weight:600;color:#334155;margin-top:3px;line-height:1.35}
 .ph-sub b{color:#0b1538;font-weight:800}
-.ph-meta{flex:none;text-align:right;font-size:10px;color:#475569;line-height:1.45;padding:6px 10px;border-radius:8px;background:#f4f7fc;border:1px solid #dce3f0;white-space:nowrap}
-.ph-meta b{display:block;font-size:10.5px;color:#0b1538;font-weight:800}
 .print-foot{margin-top:12px;padding-top:7px;border-top:1px solid #cbd5e1;font-size:9.5px;color:#64748b;justify-content:space-between;align-items:center;gap:12px}
 .print-foot b{color:#334155;font-weight:700}
 
@@ -603,7 +601,7 @@ table.st tbody td:first-child small{display:block;font-size:11px;font-weight:600
   body[data-p-orient="portrait"] .g-ov{grid-template-columns:1fr!important}
   body[data-p-orient="portrait"] .g-half{grid-template-columns:1fr 1fr!important}
   body[data-p-orient="portrait"] .tk-grid{grid-template-columns:1fr!important}
-  @page{size:A4 landscape;margin:12mm}
+  @page{size:A4 landscape;margin:12mm;@top-left{content:""}@top-center{content:""}@top-right{content:""}@bottom-left{content:""}@bottom-center{content:""}@bottom-right{content:""}}
 }
 </style>
 </head>
@@ -1338,10 +1336,6 @@ function printHead(view){
         <div class="ph-title">${esc(VIEWS[view][0])}</div>
         <div class="ph-sub"><b>${esc(sc.nama)}</b> &nbsp;|&nbsp; ${metaParts}</div>
       </div>
-      <div class="ph-meta">
-        <b>Laporan Prestasi</b>
-        <span class="ph-date">Dicetak: ${esc(fmtPrintDate())}</span>
-      </div>
     </div>
   </div>`;
 }
@@ -1503,7 +1497,7 @@ function applyPrintPrefs(){
   b.dataset.pFoot = '1';
   b.dataset.pBreak = '1';
   b.dataset.pAllk = '1';
-  ensurePrintPageStyle().textContent = `@media print { @page { size: ${printPrefs.paper} ${printPrefs.orient}; margin: ${printPrefs.margin}mm; } }`;
+  ensurePrintPageStyle().textContent = `@media print { @page { size: ${printPrefs.paper} ${printPrefs.orient}; margin: ${printPrefs.margin}mm; @top-left { content: ""; } @top-center { content: ""; } @top-right { content: ""; } @bottom-left { content: ""; } @bottom-center { content: ""; } @bottom-right { content: ""; } } }`;
 }
 function syncPrintControlsUI(){
   $$('[data-p-orient]').forEach(btn => btn.classList.toggle('on', btn.dataset.pOrient === printPrefs.orient));
@@ -1518,10 +1512,6 @@ function pdfFilename(sel){
   const yrPart = list.includes('banding') ? rangeLbl().replace(/\s*-\s*/g, '-') : state.year;
   const tag = list.length === 1 ? VIEWS[list[0]][0].split(' ')[0] : 'Laporan-Lengkap';
   return `PPD-Tuaran_${kod}_${tag}_${yrPart}`.replace(/[^A-Za-z0-9_-]+/g, '-');
-}
-function refreshPrintDates(){
-  const d = fmtPrintDate();
-  $$('.print-head .ph-date').forEach(el => { el.textContent = `Dicetak: ${d}`; });
 }
 
 const printList = () => ['overview','komponen','banding','butiran'].map(v => [v, VIEWS[v][0]]);
@@ -1577,7 +1567,6 @@ function syncAll(){
   renderPreview();
 }
 function openPrint(){
-  refreshPrintDates();
   applyPrintPrefs();
   syncPrintControlsUI();
   $('#pmYear').textContent = state.year;
@@ -1612,14 +1601,13 @@ $('#pmReset').addEventListener('click', () => {
   savePrintPrefs(); applyPrintPrefs(); syncPrintControlsUI(); renderPreview();
 });
 window.addEventListener('resize', () => { if(!pm.classList.contains('hidden')) renderPreview(); });
-window.addEventListener('beforeprint', () => { applyPrintPrefs(); refreshPrintDates(); });
+window.addEventListener('beforeprint', () => { applyPrintPrefs(); });
 $('#pmCancel').addEventListener('click', closePrint);
 pm.addEventListener('click', e => { if(e.target === pm) closePrint(); });
 $('#pmGo').addEventListener('click', () => {
   const sel = pickedViews();
   if(!sel.length) return;
   applyPrintPrefs();
-  refreshPrintDates();
   savedDocTitle = document.title;
   document.title = pdfFilename(sel);
   document.body.classList.add('print-mode');
