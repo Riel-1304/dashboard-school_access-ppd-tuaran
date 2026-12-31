@@ -2,6 +2,6 @@
   "name": "dashboard-prestasi-sekolah-ppd-tuaran",
   "version": "1.0.0",
   "private": true,
-  "description": "Dashboard prestasi sekolah PPD Tuaran - akses melalui kod sekolah",
+  "description": "Dashboard SK@S PPD Tuaran - akses melalui kod sekolah",
   "engines": { "node": ">=18" }
 }

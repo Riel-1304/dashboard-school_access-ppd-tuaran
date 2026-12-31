@@ -2,7 +2,7 @@
 <html lang="ms" data-theme="light">
 <head>
 <meta charset="utf-8">
-<title>Dashboard Prestasi Sekolah | PPD Tuaran</title>
+<title>Dashboard SK@S | PPD Tuaran</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" type="image/png" href="/favicon.png">
@@ -616,7 +616,7 @@ table.st tbody td:first-child small{display:block;font-size:11px;font-weight:600
       <img src="/assets/logo-ppd-tuaran.png" alt="Logo Kementerian Pendidikan - Pejabat Pendidikan Daerah Tuaran" width="720" height="334">
     </div>
     <div class="login-body">
-      <h1>Dashboard Prestasi Sekolah</h1>
+      <h1>Dashboard SK@S</h1>
       <div class="login-tabs" role="tablist" aria-label="Pilih jenis log masuk">
         <button type="button" class="login-tab active" id="tabSchool" role="tab" aria-selected="true" aria-controls="panelSchool" tabindex="0">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg>
@@ -670,7 +670,7 @@ table.st tbody td:first-child small{display:block;font-size:11px;font-weight:600
   <aside class="sidebar">
     <div class="brand">
       <img src="/assets/logo-ppd-tuaran.png" alt="Logo Kementerian Pendidikan - Pejabat Pendidikan Daerah Tuaran" width="720" height="334">
-      <div class="tag">Dashboard Prestasi Sekolah</div>
+      <div class="tag">Dashboard SK@S</div>
     </div>
     <nav class="nav" aria-label="Menu dashboard">
       <div class="nav-group nav-admin">
@@ -1343,7 +1343,7 @@ function printFoot(view){
   const sc = state.data.school;
   const yrTxt = view === 'banding' ? rangeLbl() : state.year;
   return `<div class="print-foot">
-    <span><b>Pejabat Pendidikan Daerah Tuaran</b> • Dashboard Prestasi Sekolah</span>
+    <span><b>Pejabat Pendidikan Daerah Tuaran</b> • Dashboard SK@S</span>
     <span class="pf-meta">${esc(sc.nama)} (${esc(sc.kod)}) • Tahun ${esc(yrTxt)} • Dicetak ${esc(fmtPrintDate())}</span>
   </div>`;
 }
@@ -1378,7 +1378,7 @@ function render(){
     `<p class="foot">Data: ${rangeLbl()} • Sumber: Pejabat Pendidikan Daerah Tuaran</p>`;
   applyThemeUI();
   setView(state.view, true);
-  document.title = `${sc.nama} | Dashboard Prestasi Sekolah PPD Tuaran`;
+  document.title = `${sc.nama} | Dashboard SK@S PPD Tuaran`;
 }
 function setView(v, keepScroll){
   state.view = v;
@@ -1757,7 +1757,7 @@ function logout(){
   $('#dash').innerHTML = ''; $('#adminHome').innerHTML = ''; $('#adminStats').innerHTML = ''; $('#adminUpload').innerHTML = '';
   state.data = null; state.role = null; state.adminCode = null; state.adminToken = null; YEARS = [];
   if(window.PPDT.admin) window.PPDT.admin.reset();
-  document.title = 'Dashboard Prestasi Sekolah | PPD Tuaran';
+  document.title = 'Dashboard SK@S | PPD Tuaran';
   inp.value = '';
   adminKodInp.value = '';
   pwInp.value = '';

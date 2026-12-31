@@ -1,4 +1,4 @@
-# Dashboard Prestasi Sekolah - PPD Tuaran
+# Dashboard SK@S - PPD Tuaran
 
 Sekolah masukkan **kod sekolah** (cth. `XBA4303`) dan hanya data sekolah itu dipaparkan.
 Admin PPD masukkan **kod admin** (`X042`) diikuti **kata laluan admin** untuk mencari sekolah, melihat statistik keseluruhan dan mengemas kini data.
