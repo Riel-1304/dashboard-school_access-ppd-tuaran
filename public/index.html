@@ -378,12 +378,6 @@ table.st tbody td:first-child small{display:block;font-size:11px;font-weight:600
 .p-seg button svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .p-seg button:hover{color:var(--ink)}
 .p-seg button.on{background:linear-gradient(135deg,#2f6bff,#4a86ff);color:#fff;box-shadow:0 3px 10px rgba(47,107,255,.28)}
-.p-checks{display:flex;flex-direction:column;gap:6px;padding-top:2px;border-top:1px solid var(--line)}
-.p-chk{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--ink);cursor:pointer;line-height:1.35}
-.p-chk input{width:16px;height:16px;accent-color:var(--blue);cursor:pointer;flex:none}
-.p-tip{margin-top:10px;padding:9px 11px;border-radius:11px;background:var(--soft-chip-bg);color:var(--accent-ink);font-size:11.5px;line-height:1.45;font-weight:500}
-html[data-theme="dark"] .p-tip{color:#c9d8ff}
-.p-tip b{font-weight:800}
 .dlg-act{margin-top:auto;padding-top:14px;display:flex;gap:10px;justify-content:flex-end}
 .btn-ghost,.btn-fill{height:42px;border-radius:12px;padding:0 18px;font-size:13.5px;font-weight:700;cursor:pointer;border:0;display:inline-flex;align-items:center;justify-content:center;gap:7px}
 .btn-ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
@@ -419,8 +413,6 @@ html[data-theme="dark"] .p-tip{color:#c9d8ff}
 .pv-inner .view{display:block!important;margin:0}
 .pv-inner .print-head,.pv-inner .print-foot{display:flex}
 .pv-inner .print-head{flex-direction:column;margin-bottom:12px;padding-bottom:9px;border-bottom:2px solid #0b1538}
-.pv-inner[data-p-head="0"] .print-head{display:none!important}
-.pv-inner[data-p-foot="0"] .print-foot{display:none!important}
 .pv-inner .kpis{gap:9px}
 .pv-inner .kpi{padding:12px 11px;gap:10px;border-radius:12px;box-shadow:none;border:1px solid #dce3f0}
 .pv-inner .kpi .badge{width:40px;height:40px}
@@ -478,7 +470,6 @@ html[data-theme="dark"] .p-tip{color:#c9d8ff}
 .pv-inner .hint-chip,.pv-inner .seg{display:none!important}
 .pv-inner[data-p-allk="1"] .kpanel.hidden{display:block!important}
 .pv-inner[data-p-allk="1"] .kpanel{margin-bottom:10px}
-.pv-inner[data-p-allk="0"] .kpanel.hidden{display:none!important}
 .pv-inner[data-p-orient="landscape"] .kpis{grid-template-columns:repeat(5,1fr)!important}
 .pv-inner[data-p-orient="landscape"] .g-ov{grid-template-columns:1.45fr 1fr!important}
 .pv-inner[data-p-orient="landscape"] .g-half{grid-template-columns:1fr 1fr!important}
@@ -489,24 +480,6 @@ html[data-theme="dark"] .p-tip{color:#c9d8ff}
 .pv-inner[data-p-orient="portrait"] .g-ov{grid-template-columns:1fr!important}
 .pv-inner[data-p-orient="portrait"] .g-half{grid-template-columns:1fr 1fr!important}
 .pv-inner[data-p-orient="portrait"] .tk-grid{grid-template-columns:1fr!important}
-
-/* mod jimat dakwat (eco) untuk pratonton & cetakan */
-.pv-inner[data-p-color="eco"] .kpi,
-body[data-p-color="eco"] .kpi{background:#fff!important;color:#14214b!important;border:1px solid #cbd5e1!important;border-left:4px solid #334155!important}
-.pv-inner[data-p-color="eco"] .kpi.k-green,body[data-p-color="eco"] .kpi.k-green{border-left-color:#15803d!important}
-.pv-inner[data-p-color="eco"] .kpi.k-orange,body[data-p-color="eco"] .kpi.k-orange{border-left-color:#d97706!important}
-.pv-inner[data-p-color="eco"] .kpi.k-blue,body[data-p-color="eco"] .kpi.k-blue{border-left-color:#1d4ed8!important}
-.pv-inner[data-p-color="eco"] .kpi.k-purple,body[data-p-color="eco"] .kpi.k-purple{border-left-color:#6d28d9!important}
-.pv-inner[data-p-color="eco"] .kpi.k-teal,body[data-p-color="eco"] .kpi.k-teal{border-left-color:#0e7490!important}
-.pv-inner[data-p-color="eco"] .kpi::after,body[data-p-color="eco"] .kpi::after{display:none!important}
-.pv-inner[data-p-color="eco"] .kpi .badge,body[data-p-color="eco"] .kpi .badge{background:#f8fafc!important;border:1px solid #cbd5e1!important}
-.pv-inner[data-p-color="eco"] .kpi .lbl,body[data-p-color="eco"] .kpi .lbl{color:#475569!important;opacity:1!important}
-.pv-inner[data-p-color="eco"] .kpi .sub,body[data-p-color="eco"] .kpi .sub{color:#475569!important;opacity:1!important}
-.pv-inner[data-p-color="eco"] thead th,body[data-p-color="eco"] thead th{background:#eef2f7!important;color:#0b1538!important;border-bottom:2px solid #0b1538!important}
-.pv-inner[data-p-color="eco"] thead th.cur,body[data-p-color="eco"] thead th.cur{background:#dbeafe!important;color:#1e3a8a!important}
-.pv-inner[data-p-color="eco"] .cheer,body[data-p-color="eco"] .cheer{background:#fff!important;border:1px solid #cbd5e1!important;border-left:4px solid #2f6bff!important}
-.pv-inner[data-p-color="eco"] .hl,body[data-p-color="eco"] .hl{background:#f8fafc!important;border:1px solid #cbd5e1!important}
-.pv-inner[data-p-color="eco"] .ph-meta,body[data-p-color="eco"] .ph-meta{background:#fff!important;border:1px solid #cbd5e1!important}
 
 /* ---------- RESPONSIVE ---------- */
 @media (max-width:1320px){
@@ -560,17 +533,13 @@ body[data-p-color="eco"] .kpi{background:#fff!important;color:#14214b!important;
   body:not(.print-mode) .view.active{display:block!important}
   body.print-mode .view.print-on{display:block!important}
   body[data-p-break="1"] .view.print-on ~ .view.print-on{break-before:page;page-break-before:always}
-  body[data-p-break="0"] .view.print-on ~ .view.print-on{break-before:auto;page-break-before:auto;margin-top:20px!important;padding-top:14px;border-top:1.5px dashed #cbd5e1}
   body[data-p-scale="90"] .view{zoom:.90}
   body[data-p-scale="82"] .view{zoom:.82}
   body[data-p-scale="75"] .view{zoom:.75}
   body[data-p-allk="1"] .view .kpanel.hidden{display:block!important}
   body[data-p-allk="1"] .kpanel{margin-bottom:10px}
-  body[data-p-allk="0"] .view .kpanel.hidden{display:none!important}
   .print-head{display:flex!important;flex-direction:column;margin-bottom:11px;padding-bottom:8px;border-bottom:2px solid #0b1538;break-inside:avoid;page-break-inside:avoid;break-after:avoid;page-break-after:avoid}
   .print-foot{display:flex!important;break-inside:avoid;page-break-inside:avoid}
-  body[data-p-head="0"] .print-head{display:none!important}
-  body[data-p-foot="0"] .print-foot{display:none!important}
   .card,.kpi,.cheer,.hl,.tk-box,.tk-tier{box-shadow:none!important;break-inside:avoid!important;page-break-inside:avoid!important}
   .card-h,h2,.grow{break-after:avoid!important;page-break-after:avoid!important}
   .kpis{gap:9px!important}
@@ -819,24 +788,7 @@ body[data-p-color="eco"] .kpi{background:#fff!important;color:#14214b!important;
             </select>
           </label>
         </div>
-
-        <div class="p-field">
-          <span>Mod warna</span>
-          <div class="p-seg" role="group" aria-label="Mod warna">
-            <button type="button" data-p-color="full" class="on">Warna penuh</button>
-            <button type="button" data-p-color="eco">Jimat dakwat</button>
-          </div>
-        </div>
-
-        <div class="p-checks">
-          <label class="p-chk"><input type="checkbox" id="pHead" checked> Kepala surat rasmi (logo &amp; tarikh)</label>
-          <label class="p-chk"><input type="checkbox" id="pFoot" checked> Nota kaki &amp; maklumat sumber</label>
-          <label class="p-chk"><input type="checkbox" id="pBreak" checked> Muka surat baharu setiap bahagian</label>
-          <label class="p-chk"><input type="checkbox" id="pAllK" checked> Semua sub-tab Skor Komponen</label>
-        </div>
       </div>
-
-      <p class="p-tip"><b>Tip Simpan PDF:</b> Di tetingkap cetak pelayar, pilih <b>Save as PDF</b>, matikan <i>Headers and footers</i>, dan aktifkan <i>Background graphics</i> (untuk mod Warna penuh).</p>
 
       <div class="dlg-act">
         <button type="button" class="btn-ghost" id="pmCancel">Batal</button>
@@ -1517,12 +1469,7 @@ const PRINT_DEFAULTS = {
   orient: 'landscape',
   paper: 'A4',
   margin: '12',
-  scale: '100',
-  color: 'full',
-  head: true,
-  foot: true,
-  pageBreak: true,
-  allKomp: true
+  scale: '100'
 };
 const PAPER_MM = {
   A4: { w: 210, h: 297, label: 'A4' },
@@ -1536,12 +1483,7 @@ function loadPrintPrefs(){
       orient: raw.orient === 'portrait' ? 'portrait' : 'landscape',
       paper: raw.paper === 'letter' ? 'letter' : 'A4',
       margin: ['8','12','18'].includes(String(raw.margin)) ? String(raw.margin) : '12',
-      scale: ['100','90','82','75'].includes(String(raw.scale)) ? String(raw.scale) : '100',
-      color: raw.color === 'eco' ? 'eco' : 'full',
-      head: raw.head !== false,
-      foot: raw.foot !== false,
-      pageBreak: raw.pageBreak !== false,
-      allKomp: raw.allKomp !== false
+      scale: ['100','90','82','75'].includes(String(raw.scale)) ? String(raw.scale) : '100'
     };
   } catch(e) { return { ...PRINT_DEFAULTS }; }
 }
@@ -1564,23 +1506,18 @@ function applyPrintPrefs(){
   b.dataset.pPaper = printPrefs.paper;
   b.dataset.pMargin = printPrefs.margin;
   b.dataset.pScale = printPrefs.scale;
-  b.dataset.pColor = printPrefs.color;
-  b.dataset.pHead = printPrefs.head ? '1' : '0';
-  b.dataset.pFoot = printPrefs.foot ? '1' : '0';
-  b.dataset.pBreak = printPrefs.pageBreak ? '1' : '0';
-  b.dataset.pAllk = printPrefs.allKomp ? '1' : '0';
+  b.dataset.pColor = 'full';
+  b.dataset.pHead = '1';
+  b.dataset.pFoot = '1';
+  b.dataset.pBreak = '1';
+  b.dataset.pAllk = '1';
   ensurePrintPageStyle().textContent = `@media print { @page { size: ${printPrefs.paper} ${printPrefs.orient}; margin: ${printPrefs.margin}mm; } }`;
 }
 function syncPrintControlsUI(){
   $$('[data-p-orient]').forEach(btn => btn.classList.toggle('on', btn.dataset.pOrient === printPrefs.orient));
-  $$('[data-p-color]').forEach(btn => btn.classList.toggle('on', btn.dataset.pColor === printPrefs.color));
   $('#pPaper').value = printPrefs.paper;
   $('#pMargin').value = printPrefs.margin;
   $('#pScale').value = printPrefs.scale;
-  $('#pHead').checked = printPrefs.head;
-  $('#pFoot').checked = printPrefs.foot;
-  $('#pBreak').checked = printPrefs.pageBreak;
-  $('#pAllK').checked = printPrefs.allKomp;
 }
 function pdfFilename(sel){
   if(!state.data || !state.data.school) return 'Laporan-Prestasi-PPD-Tuaran';
@@ -1625,11 +1562,11 @@ function renderPreview(){
     const el = document.querySelector(`.view[data-view="${v}"]`);
     const html = el.innerHTML.replace(/ data-tip="[^"]*"/g,'').replace(/ tabindex="0"/g,'')
       .replace(/id="((?:bg|yg)[^"]*)"/g,'id="pv_$1"').replace(/url\(#((?:bg|yg)[^)]*)\)/g,'url(#pv_$1)');
-    const breakTag = (i > 0 && !printPrefs.pageBreak) ? 'Sambungan' : `Bahagian ${i+1}`;
+    const breakTag = `Bahagian ${i+1}`;
     const scaledContent = scaleFactor !== 1 ? `style="zoom:${scaleFactor}"` : '';
     return `<div class="pv-cap" style="width:${Math.ceil(pageW*viewScale)}px"><span>${breakTag} • ${esc(VIEWS[v][0])}</span><span>${paper.label} ${orientLbl} • ${marginMm}mm • ${printPrefs.scale}%</span></div>
       <div class="pv-sheet" style="width:${Math.ceil(pageW*viewScale)}px;min-height:${Math.ceil(pageH*viewScale)}px">
-        <div class="pv-inner" data-p-orient="${printPrefs.orient}" data-p-color="${printPrefs.color}" data-p-head="${printPrefs.head ? '1' : '0'}" data-p-foot="${printPrefs.foot ? '1' : '0'}" data-p-allk="${printPrefs.allKomp ? '1' : '0'}" style="width:${pageW}px;min-height:${pageH}px;padding:${marginPx}px;transform:scale(${viewScale})">
+        <div class="pv-inner" data-p-orient="${printPrefs.orient}" data-p-color="full" data-p-head="1" data-p-foot="1" data-p-allk="1" style="width:${pageW}px;min-height:${pageH}px;padding:${marginPx}px;transform:scale(${viewScale})">
           <div style="width:${innerContentW}px"><div ${scaledContent}>${html}</div></div>
         </div>
       </div>`;
@@ -1669,19 +1606,13 @@ $('#pmOpts').addEventListener('change', e => {
 });
 $('#pmSettings').addEventListener('click', e => {
   const ob = e.target.closest('[data-p-orient]');
-  if(ob){ printPrefs.orient = ob.dataset.pOrient; savePrintPrefs(); applyPrintPrefs(); syncPrintControlsUI(); renderPreview(); return; }
-  const cb = e.target.closest('[data-p-color]');
-  if(cb){ printPrefs.color = cb.dataset.pColor; savePrintPrefs(); applyPrintPrefs(); syncPrintControlsUI(); renderPreview(); }
+  if(ob){ printPrefs.orient = ob.dataset.pOrient; savePrintPrefs(); applyPrintPrefs(); syncPrintControlsUI(); renderPreview(); }
 });
 $('#pmSettings').addEventListener('change', e => {
   const id = e.target.id;
   if(id === 'pPaper') printPrefs.paper = e.target.value;
   else if(id === 'pMargin') printPrefs.margin = e.target.value;
   else if(id === 'pScale') printPrefs.scale = e.target.value;
-  else if(id === 'pHead') printPrefs.head = e.target.checked;
-  else if(id === 'pFoot') printPrefs.foot = e.target.checked;
-  else if(id === 'pBreak') printPrefs.pageBreak = e.target.checked;
-  else if(id === 'pAllK') printPrefs.allKomp = e.target.checked;
   savePrintPrefs(); applyPrintPrefs(); renderPreview();
 });
 $('#pmReset').addEventListener('click', () => {
